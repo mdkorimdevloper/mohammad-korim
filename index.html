@@ -10,7 +10,7 @@
 <meta property="og:description" content="Website Development · App Development · Video Editing · SEO Expert">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f0e'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='24' font-weight='bold' fill='%2334f5a5' text-anchor='middle'%3EMK%3C/text%3E%3C/svg%3E">
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f0e'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='24' font-weight='bold' fill='%2334f5a5' text-anchor='middle'%3EMK%3C/text%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#0b0f0e; --accent:#22e58f; --accent2:#34f5a5;
@@ -36,7 +36,9 @@ img,video,iframe{max-width:100%}
 header{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .header-in{display:flex;align-items:center;gap:16px;min-height:68px}
 .brand{display:flex;align-items:center;gap:12px;background:none;border:0;color:var(--text);text-align:left;padding:6px 0;min-height:44px}
-.brand-mark{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;letter-spacing:.5px;color:#04120b;background:linear-gradient(135deg,var(--accent),var(--accent2));flex:none}
+.brand-mark{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;letter-spacing:.5px;color:#04120b;background:linear-gradient(135deg,var(--accent),var(--accent2));flex:none;overflow:hidden}
+.brand-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.brand-mark.has-logo{background:var(--surface);border:1px solid var(--line);padding:4px}
 .brand-text{text-align:left}
 .brand-text b{display:block;font-size:1.02rem;line-height:1.2}
 .brand-text span{display:block;font-size:.76rem;color:var(--muted)}
@@ -87,9 +89,9 @@ h3{margin:0 0 8px}
 .card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
 .svc-icon{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:1.45rem;font-weight:800;color:var(--accent2);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);margin-bottom:16px}
 .card p{color:var(--muted);margin:0}
-.reveal{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.22,.8,.3,1),transform .9s cubic-bezier(.22,.8,.3,1)}
-.reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+.reveal{opacity:0;transform:translateY(38px) scale(.97);filter:blur(6px);transition:opacity 1.1s cubic-bezier(.22,.8,.3,1) var(--d,0ms),transform 1.1s cubic-bezier(.22,.8,.3,1) var(--d,0ms),filter 1.1s cubic-bezier(.22,.8,.3,1) var(--d,0ms);will-change:opacity,transform}
+.reveal.in{opacity:1;transform:none;filter:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none;filter:none}.skill-card .bar i{width:var(--lvl)!important}}
 /* CV */
 .cv-shell{background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}
 .cv-top{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;padding:30px 34px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 20%,var(--surface)),var(--surface))}
@@ -352,6 +354,40 @@ footer p{color:var(--muted);margin:6px 0}
   .modal{padding:24px 20px}
 }
 @media(max-width:480px){.grid.c4{grid-template-columns:1fr}.hero-cta .btn{flex:1;justify-content:center}.brand-text{display:none}}
+/* Compact service cards + View Details */
+.svc-card{cursor:pointer}
+.svc-card .svc-media{aspect-ratio:16/10}
+.svc-icon-wrap{aspect-ratio:16/10;display:grid;place-items:center;background:radial-gradient(420px 260px at 75% 15%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 60%),linear-gradient(150deg,var(--surface2),var(--bg))}
+.svc-icon-wrap .svc-icon{width:72px;height:72px;border-radius:20px;font-size:1.9rem;margin:0}
+.svc-card .svc-body{padding:20px 22px 22px;gap:14px}
+.svc-card .svc-body h3{margin:0;font-size:1.12rem;line-height:1.35}
+.svc-view-btn{width:100%;justify-content:center;margin-top:auto}
+@keyframes modalIn{from{opacity:0;transform:translateY(38px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.overlay.open .modal{animation:modalIn .75s cubic-bezier(.22,.8,.3,1) both}
+.service-modal{max-width:760px;max-height:calc(100dvh - 44px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.service-detail-media{border-radius:16px;overflow:hidden;margin:18px 0;aspect-ratio:16/9;background:var(--surface2)}
+.service-detail-media img,.service-detail-media video,.service-detail-media iframe{width:100%;height:100%;object-fit:cover;display:block;border:0}
+.service-detail-media .svc-icon-wrap{height:100%}
+.detail-chips{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.detail-chip{border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent2);border-radius:999px;padding:7px 15px;font-weight:800;font-size:.9rem}
+.service-detail-desc{color:var(--muted);font-size:1.05rem}
+.service-detail-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.service-detail-actions .btn{flex:1;justify-content:center;min-width:200px}
+/* Professional CV skills */
+.cv-skills-section{padding:30px 34px;border-top:1px solid var(--line)}
+.skill-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.skill-card{background:color-mix(in srgb,var(--bg) 45%,var(--surface));border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.skill-card:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.skill-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.skill-head b{line-height:1.35}
+.skill-pct{flex:none;color:#04120b;background:linear-gradient(135deg,var(--accent),var(--accent2));font-weight:900;font-size:.85rem;border-radius:999px;padding:3px 12px}
+.skill-card .bar{height:10px}
+.skill-card .bar i{width:0;transition:width 1.5s cubic-bezier(.22,.8,.3,1) calc(var(--d,0ms) + 250ms)}
+.skill-card.in .bar i{width:var(--lvl)}
+.cv-tools{margin-top:26px}
+.cv-tools .chips{margin-top:0}
+.cv-tools .chips span{font-size:.86rem;padding:6px 14px}
+@media(max-width:760px){.skill-grid{grid-template-columns:1fr}.cv-skills-section{padding:24px 22px}.service-modal{max-height:calc(100dvh - 28px)}}
 /* Print: CV only */
 @media print{
   body{background:#fff;color:#111;animation:none;padding:0}
@@ -366,7 +402,11 @@ footer p{color:var(--muted);margin:6px 0}
   .cv p,.contact-list,.timeline .org{color:#333}
   .cv h4,.cv-top .role,.timeline .period,.skill-row span{color:#0a7a4b}
   .bar{background:#e5e5e5}.bar i{background:#0a7a4b}
-  .reveal{opacity:1;transform:none}
+  .skill-card{background:#fff;border-color:#ddd}
+  .skill-card .bar i{width:var(--lvl)!important}
+  .skill-pct{background:#0a7a4b;color:#fff}
+  .cv-skills-section{border-color:#ddd}
+  .reveal{opacity:1;transform:none;filter:none}
 }
 </style>
 </head>
@@ -425,7 +465,7 @@ footer p{color:var(--muted);margin:6px 0}
       <div id="cvWrap"></div>
     </div>
     <div class="wrap">
-      <div class="card" style="text-align:center;padding:44px 28px">
+      <div class="card reveal" style="text-align:center;padding:44px 28px">
         <h2>Have a project in mind?</h2>
         <p style="max-width:560px;margin:0 auto 24px">Website, app, video editing or SEO — let's build something modern together.</p>
         <div class="hero-cta" style="justify-content:center;margin-top:0" id="ctaWrap"></div>
@@ -444,7 +484,7 @@ footer p{color:var(--muted);margin:6px 0}
   <!-- SERVICES -->
   <section class="page" id="page-services">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <p class="eyebrow">What I Do</p>
         <h2>My <span class="accent">Services</span></h2>
         <p>Website development, app development, video editing and SEO — choose a service and place your order.</p>
@@ -456,7 +496,7 @@ footer p{color:var(--muted);margin:6px 0}
   <!-- PORTFOLIO -->
   <section class="page" id="page-portfolio">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <p class="eyebrow">Selected Work</p>
         <h2>My <span class="accent">Portfolio</span></h2>
         <p>Video editing, websites, apps and SEO projects. Use the filters to explore by category.</p>
@@ -469,7 +509,7 @@ footer p{color:var(--muted);margin:6px 0}
   <!-- REVIEW -->
   <section class="page" id="page-review">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <p class="eyebrow">Client Feedback</p>
         <h2>Client <span class="accent">Reviews</span></h2>
         <p>What clients say about working with me.</p>
@@ -486,7 +526,7 @@ footer p{color:var(--muted);margin:6px 0}
   <!-- BLOGS -->
   <section class="page" id="page-blogs">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <p class="eyebrow">Insights &amp; Tips</p>
         <h2>My <span class="accent">Blogs</span></h2>
         <p>Articles about web development, apps, video editing and SEO. Click any post to read it.</p>
@@ -498,7 +538,7 @@ footer p{color:var(--muted);margin:6px 0}
   <!-- ORDER -->
   <section class="page" id="page-order">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <p class="eyebrow">Start A Project</p>
         <h2>Place Your <span class="accent">Order</span></h2>
         <p>Tell me about your project. After submitting, you can also send the same order instantly via WhatsApp or email.</p>
@@ -539,7 +579,7 @@ footer p{color:var(--muted);margin:6px 0}
   <!-- CONTACT -->
   <section class="page" id="page-contact">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <p class="eyebrow">Get In Touch</p>
         <h2>Contact <span class="accent">Me</span></h2>
         <p>Questions, project ideas or collaboration — send a message and I will get back to you.</p>
@@ -554,6 +594,11 @@ footer p{color:var(--muted);margin:6px 0}
 <!-- Blog article modal -->
 <div class="overlay" id="blogOverlay" role="dialog" aria-modal="true">
   <div class="modal" id="blogModal"></div>
+</div>
+
+<!-- Service details modal -->
+<div class="overlay" id="serviceOverlay" role="dialog" aria-modal="true" aria-label="Service details">
+  <div class="modal service-modal" id="serviceModal"></div>
 </div>
 
 <!-- Overlay -->
@@ -580,7 +625,7 @@ var DEFAULT_DATA = {
     facebook:"https://www.facebook.com/profile.php?id=61589780823437", youtube:"", instagram:"",
     linkedin:"https://www.linkedin.com/in/md-korim-seo-specialist",
     github:"https://github.com/mdkorimdevloper", whatsapp:"https://wa.me/8801625316396",
-    heroMedia:"https://i.postimg.cc/rs7BS7xF/file-000000003d948207ac0d1ae3ccdc0cc7.png", heroMediaMeta:null, bg:"#0b0f0e", accent:"#22e58f"
+    heroMedia:"https://i.postimg.cc/rs7BS7xF/file-000000003d948207ac0d1ae3ccdc0cc7.png", heroMediaMeta:null, logo:"", logoMeta:null, bg:"#0b0f0e", accent:"#22e58f"
   },
   stats:[
     {value:"20+",label:"Projects Done"},
@@ -861,11 +906,25 @@ function applyTheme(){
 }
 
 /* ============ Render: site ============ */
+var DEFAULT_FAVICON="";
+function logoSrc(){
+  var g=state.general, url=safeUrl(g.logo);
+  if(!url || isVideoValue(url,g.logoMeta)) return "";
+  return resolveMedia(url);
+}
+function brandMarkInner(){
+  var src=logoSrc();
+  return src ? '<img src="'+esc(src)+'" alt="'+esc(state.general.name)+' logo">' : esc(initials(state.general.name));
+}
 function renderAll(){
   applyTheme();
   var g=state.general;
   document.title = g.name+" — "+g.role+" | Website, App, Video Editing & SEO";
-  $("brandMark").textContent = initials(g.name);
+  var bm=$("brandMark"), lsrc=logoSrc();
+  bm.innerHTML = brandMarkInner();
+  bm.classList.toggle("has-logo", !!lsrc);
+  var fav=$("favicon");
+  if(fav){ if(!DEFAULT_FAVICON) DEFAULT_FAVICON=fav.getAttribute("href")||""; fav.href = lsrc || DEFAULT_FAVICON; }
   $("brandName").textContent = g.name;
   $("brandRole").textContent = g.role;
   renderHero(); renderServices(); renderServicesPage(); renderHomePortfolio(); renderCV(); renderPortfolio(); renderReviews(); renderAbout(); renderBlogs(); renderContact(); renderFooter(); renderAI(); populateOrderServices();
@@ -877,8 +936,8 @@ function renderHero(){
   else if(media && resolveMedia(media)) mediaInner=mediaTag(media,g.name,g.heroMediaMeta,"",true);
   else if(media) mediaInner=mkPlaceholder();
   else mediaInner=mkPlaceholder();
-  var stats=(state.stats||[]).map(function(st){
-    return '<div class="stat"><b>'+esc(st.value)+'</b><span>'+esc(st.label)+'</span></div>';
+  var stats=(state.stats||[]).map(function(st,i){
+    return '<div class="stat reveal" style="--d:'+(i*130)+'ms"><b>'+esc(st.value)+'</b><span>'+esc(st.label)+'</span></div>';
   }).join("");
   $("heroWrap").innerHTML =
     '<div>'+
@@ -952,33 +1011,63 @@ function mkPlaceholder(){
     '<h3>'+esc(g.name)+'</h3><p>'+esc(g.role)+'</p>'+
     '<p style="font-size:.88rem">Website · App · Video Editing · SEO</p></div></div>';
 }
-function serviceCard(svc,detailed){
-  var feats=String(svc.features||"").split(/\n/).map(function(f){return f.trim();}).filter(Boolean);
-  if(!detailed) feats=feats.slice(0,3);
-  var media = svc.media ? '<div class="svc-media">'+mediaHTML(svc.media,svc.title,esc(svc.icon||"◆"),"",svc.mediaMeta)+'</div>' : "";
-  return '<article class="card svc-card">'+media+
-    '<div class="svc-body">'+(svc.media?"":'<div class="svc-icon">'+esc(svc.icon||"◆")+'</div>')+
-    '<h3>'+esc(svc.title)+'</h3><p>'+esc(svc.desc)+'</p>'+
-    (feats.length?'<ul class="feature-list">'+feats.map(function(f){return "<li>"+esc(f)+"</li>";}).join("")+'</ul>':"")+
-    '<div class="spacer"></div><div class="price">'+esc(svc.price||"Contact for price")+'</div>'+
-    '<button class="btn small" data-order-service="'+esc(svc.title)+'">Order This Service</button>'+
+function serviceCard(svc,idx){
+  var media = svc.media
+    ? '<div class="svc-media">'+mediaHTML(svc.media,svc.title,esc(svc.icon||"◆"),"",svc.mediaMeta)+'</div>'
+    : '<div class="svc-icon-wrap"><div class="svc-icon">'+esc(svc.icon||"◆")+'</div></div>';
+  return '<article class="card svc-card reveal" style="--d:'+((idx%4)*140)+'ms" data-service-details="'+idx+'">'+media+
+    '<div class="svc-body"><h3>'+esc(svc.title)+'</h3>'+
+    '<button class="btn small svc-view-btn" data-service-details="'+idx+'">View Details</button>'+
     '</div></article>';
 }
 function renderServices(){
-  $("servicesGrid").innerHTML = state.services.map(function(svc){ return serviceCard(svc,false); }).join("")
+  $("servicesGrid").innerHTML = state.services.map(function(svc,i){ return serviceCard(svc,i); }).join("")
     || '<div class="empty">No services yet.</div>';
 }
 function renderServicesPage(){
   var el=$("servicesPageGrid"); if(!el) return;
-  el.innerHTML = state.services.map(function(svc){ return serviceCard(svc,true); }).join("")
+  el.innerHTML = state.services.map(function(svc,i){ return serviceCard(svc,i); }).join("")
     || '<div class="empty">No services yet.</div>';
 }
+function openServiceDetails(i){
+  var svc=state.services[i]; if(!svc) return;
+  var feats=String(svc.features||"").split(/\n/).map(function(f){return f.trim();}).filter(Boolean);
+  var duration="", features=[];
+  feats.forEach(function(f){
+    if(/^delivery\s*:/i.test(f)) duration=f.replace(/^delivery\s*:\s*/i,"");
+    else features.push(f);
+  });
+  var media = svc.media
+    ? '<div class="service-detail-media">'+mediaHTML(svc.media,svc.title,esc(svc.icon||"◆"),"",svc.mediaMeta)+'</div>'
+    : '<div class="service-detail-media"><div class="svc-icon-wrap"><div class="svc-icon">'+esc(svc.icon||"◆")+'</div></div></div>';
+  $("serviceModal").innerHTML =
+    '<div class="close-row"><div><p class="eyebrow" style="margin-bottom:6px">Service Details</p>'+
+    '<h2 style="margin:0">'+esc(svc.title)+'</h2></div>'+
+    '<button class="icon-btn" id="closeService" aria-label="Close service details">✕</button></div>'+
+    media+
+    '<p class="service-detail-desc">'+esc(svc.desc)+'</p>'+
+    '<div class="detail-chips"><span class="detail-chip">'+esc(svc.price||"Contact for price")+'</span>'+
+    (duration?'<span class="detail-chip">Delivery: '+esc(duration)+'</span>':"")+'</div>'+
+    (features.length?'<h3>What You Get</h3><ul class="feature-list">'+features.map(function(f){return "<li>"+esc(f)+"</li>";}).join("")+'</ul>':"")+
+    '<div class="service-detail-actions">'+
+      '<button class="btn" data-order-service="'+esc(svc.title)+'">Order This Service</button>'+
+      '<button class="btn ghost" id="closeService2">Close</button>'+
+    '</div>';
+  $("serviceOverlay").classList.add("open");
+  $("serviceModal").scrollTop=0;
+  $("closeService").addEventListener("click",closeServiceDetails);
+  $("closeService2").addEventListener("click",closeServiceDetails);
+}
+function closeServiceDetails(){ var o=$("serviceOverlay"); if(o) o.classList.remove("open"); }
 function renderCV(){
   var g=state.general, cv=state.cv;
-  var skills=cv.skills.map(function(s){
+  var skills=cv.skills.map(function(s,i){
     var lvl=Math.max(0,Math.min(100,parseInt(s.level,10)||0));
-    return '<div class="skill"><div class="skill-row">'+esc(s.name)+'<span>'+lvl+'%</span></div><div class="bar"><i style="width:'+lvl+'%"></i></div></div>';
+    return '<div class="skill-card reveal" style="--d:'+((i%2)*160)+'ms;--lvl:'+lvl+'%">'+
+      '<div class="skill-head"><b>'+esc(s.name)+'</b><span class="skill-pct">'+lvl+'%</span></div>'+
+      '<div class="bar" role="progressbar" aria-valuenow="'+lvl+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+esc(s.name)+'"><i></i></div></div>';
   }).join("");
+  var cvTools=String(state.about.tools||"").split(",").map(function(t){return t.trim();}).filter(Boolean);
   function timeline(items, orgKey){
     return '<ol class="timeline">'+items.map(function(it){
       return '<li><div class="period">'+esc(it.period)+'</div><h3 style="margin:2px 0">'+esc(it.title)+'</h3><div class="org">'+esc(it[orgKey])+'</div><p>'+esc(it.desc)+'</p></li>';
@@ -992,20 +1081,23 @@ function renderCV(){
     '<button class="btn small no-print" id="printCv">⬇ Download CV</button></div>'+
     '<div class="cv-grid">'+
       '<div class="cv-side">'+
-        '<div class="cv-block"><h4>Contact</h4><ul class="contact-list">'+
+        '<div class="cv-block reveal"><h4>Contact</h4><ul class="contact-list">'+
           '<li><b>Email</b>'+esc(g.email)+(g.email2?'<br>'+esc(g.email2):"")+'</li>'+
           '<li><b>Phone / WhatsApp</b>'+esc(g.phone)+'</li>'+
           '<li><b>Location</b>'+esc(g.location)+'</li>'+
           (g.website?'<li><b>Website</b>'+esc(g.website)+'</li>':"")+
         '</ul></div>'+
-        '<div class="cv-block"><h4>Skills</h4>'+(skills||'<p>No skills yet.</p>')+'</div>'+
-        '<div class="cv-block"><h4>Services</h4><p>'+state.services.map(function(s){return esc(s.title);}).join(" · ")+'</p></div>'+
+        '<div class="cv-block reveal"><h4>Services</h4><p>'+state.services.map(function(s){return esc(s.title);}).join(" · ")+'</p></div>'+
       '</div>'+
       '<div class="cv-main">'+
-        '<div class="cv-block"><h4>Professional Summary</h4><p>'+esc(cv.summary)+'</p></div>'+
-        '<div class="cv-block"><h4>Experience</h4>'+(cv.experience.length?timeline(cv.experience,"company"):'<p>No experience entries yet.</p>')+'</div>'+
-        '<div class="cv-block"><h4>Education</h4>'+(cv.education.length?timeline(cv.education,"school"):'<p>No education entries yet.</p>')+'</div>'+
+        '<div class="cv-block reveal"><h4>Professional Summary</h4><p>'+esc(cv.summary)+'</p></div>'+
+        '<div class="cv-block reveal"><h4>Experience</h4>'+(cv.experience.length?timeline(cv.experience,"company"):'<p>No experience entries yet.</p>')+'</div>'+
+        '<div class="cv-block reveal"><h4>Education</h4>'+(cv.education.length?timeline(cv.education,"school"):'<p>No education entries yet.</p>')+'</div>'+
       '</div>'+
+    '</div>'+
+    '<div class="cv-skills-section cv-block" style="margin-bottom:0"><h4>Professional Skills</h4>'+
+      (skills?'<div class="skill-grid">'+skills+'</div>':'<p>No skills yet.</p>')+
+      (cvTools.length?'<div class="cv-tools"><h4>Tools &amp; Technologies</h4><div class="chips">'+cvTools.map(function(t){return "<span>"+esc(t)+"</span>";}).join("")+'</div></div>':"")+
     '</div>'+
   '</div>';
   var pb=$("printCv"); if(pb) pb.addEventListener("click",downloadCV);
@@ -1021,6 +1113,7 @@ function downloadCV(){
   '<p style="color:#444">'+esc(g.email)+(g.email2?' · '+esc(g.email2):"")+' · '+esc(g.phone)+' · '+esc(g.location)+(g.website?' · '+esc(g.website):"")+'</p><hr>'+
   '<h2>Professional Summary</h2><p>'+esc(cv.summary)+'</p>'+
   '<h2>Skills</h2><p>'+cv.skills.map(function(s){return esc(s.name)+' ('+(parseInt(s.level,10)||0)+'%)';}).join(' · ')+'</p>'+
+  (state.about.tools?'<h2>Tools &amp; Technologies</h2><p>'+esc(state.about.tools)+'</p>':"")+
   '<h2>Services</h2><p>'+state.services.map(function(s){return esc(s.title);}).join(' · ')+'</p>'+
   '<h2>Experience</h2>'+rows(cv.experience,"company")+
   '<h2>Education</h2>'+rows(cv.education,"school")+
@@ -1033,9 +1126,9 @@ function downloadCV(){
   setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
   toast("CV downloaded — open it anytime to view or print");
 }
-function projectCard(pr){
+function projectCard(pr,idx){
   var link=safeUrl(pr.link);
-  return '<article class="card media-card"><div class="media-box">'+mediaHTML(pr.media,pr.title,initials(pr.title),"Project preview coming soon",pr.mediaMeta)+'</div>'+
+  return '<article class="card media-card reveal" style="--d:'+(((idx||0)%3)*150)+'ms"><div class="media-box">'+mediaHTML(pr.media,pr.title,initials(pr.title),"Project preview coming soon",pr.mediaMeta)+'</div>'+
     '<div class="media-body"><span class="tag">'+esc(pr.category)+'</span><h3>'+esc(pr.title)+'</h3><p>'+esc(pr.desc)+'</p><div class="spacer"></div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
     (link?'<a class="btn small ghost" href="'+esc(link)+'" target="_blank" rel="noopener">View Project ↗</a>':"")+
@@ -1066,9 +1159,9 @@ function renderPortfolio(){
     || '<div class="empty">No projects in this category yet.</div>';
 }
 function renderReviews(){
-  $("reviewsGrid").innerHTML = state.reviews.map(function(r){
+  $("reviewsGrid").innerHTML = state.reviews.map(function(r,i){
     var av=(r.avatar && resolveMedia(safeUrl(r.avatar))) ? mediaTag(r.avatar,r.name,r.avatarMeta) : esc(initials(r.name));
-    return '<article class="card review-card reveal">'+stars(r.rating)+'<p>“'+esc(r.text)+'”</p>'+
+    return '<article class="card review-card reveal" style="--d:'+((i%3)*150)+'ms">'+stars(r.rating)+'<p>“'+esc(r.text)+'”</p>'+
       '<div class="review-who"><div class="avatar">'+av+'</div><div><b>'+esc(r.name)+'</b><span>'+esc(r.role)+'</span></div></div></article>';
   }).join("") || '<div class="empty">No reviews yet.</div>';
 }
@@ -1078,10 +1171,10 @@ function renderAbout(){
   var tools=String(a.tools||"").split(",").map(function(t){return t.trim();}).filter(Boolean);
   var paras=String(a.bio||"").split(/\n\s*\n/).map(function(p){return "<p>"+esc(p).replace(/\n/g,"<br>")+"</p>";}).join("");
   $("aboutWrap").innerHTML =
-    '<div class="section-head"><p class="eyebrow">Get To Know Me</p><h2>'+esc(a.heading)+'</h2></div>'+
+    '<div class="section-head reveal"><p class="eyebrow">Get To Know Me</p><h2>'+esc(a.heading)+'</h2></div>'+
     '<div class="about-grid">'+
       '<div class="about-photo reveal">'+photoInner+'</div>'+
-      '<div class="bio reveal">'+paras+
+      '<div class="bio reveal" style="--d:160ms">'+paras+
         '<h3 style="margin-top:28px">Tools &amp; Skills</h3><div class="chips">'+tools.map(function(t){return "<span>"+esc(t)+"</span>";}).join("")+'</div>'+
         '<h3 style="margin-top:28px">Services</h3><div class="chips">'+state.services.map(function(s){return "<span>"+esc(s.title)+"</span>";}).join("")+'</div>'+
         '<div class="hero-cta"><a class="btn" href="mailto:'+esc(g.email)+'">Contact Me</a><button class="btn ghost" data-nav="review">Read Reviews</button></div>'+
@@ -1090,7 +1183,7 @@ function renderAbout(){
 }
 function renderBlogs(){
   $("blogsGrid").innerHTML = state.blogs.map(function(b,i){
-    return '<button class="card media-card blog-card reveal" data-blog="'+i+'"><div class="media-box">'+mediaHTML(b.cover,b.title,"✎","Cover image coming soon",b.coverMeta)+'</div>'+
+    return '<button class="card media-card blog-card reveal" style="--d:'+((i%3)*150)+'ms" data-blog="'+i+'"><div class="media-box">'+mediaHTML(b.cover,b.title,"✎","Cover image coming soon",b.coverMeta)+'</div>'+
       '<div class="media-body"><span class="tag">'+esc(b.category)+'</span><h3>'+esc(b.title)+'</h3>'+
       (b.date?'<div class="date">'+esc(b.date)+'</div>':'')+'<p>'+esc(b.excerpt)+'</p><div class="spacer"></div><span class="accent" style="font-weight:700">Read Article →</span></div></button>';
   }).join("") || '<div class="empty">No blog posts yet. Check back soon for new articles.</div>';
@@ -1098,16 +1191,16 @@ function renderBlogs(){
 function contactInfoCards(){
   var g=state.general, wa=waLink(g.whatsapp||g.phone,"Hello "+g.name+", I want to discuss a project.");
   return '<div class="info-grid">'+
-    '<div class="info-card"><h3>Email</h3><p>'+esc(g.email)+'</p>'+(g.email2?'<p>'+esc(g.email2)+'</p>':"")+
+    '<div class="info-card reveal"><h3>Email</h3><p>'+esc(g.email)+'</p>'+(g.email2?'<p>'+esc(g.email2)+'</p>':"")+
       (validEmail(g.email)?'<a class="btn small ghost" href="mailto:'+esc(g.email)+'">Send Email</a>':"")+'</div>'+
-    '<div class="info-card"><h3>Phone / WhatsApp</h3><p>'+esc(g.phone)+'</p>'+
+    '<div class="info-card reveal" style="--d:120ms"><h3>Phone / WhatsApp</h3><p>'+esc(g.phone)+'</p>'+
       (wa?'<a class="btn small ghost" href="'+esc(wa)+'" target="_blank" rel="noopener">Chat on WhatsApp</a>':"")+'</div>'+
-    '<div class="info-card"><h3>Location</h3><p>'+esc(g.location)+'</p></div>'+
+    '<div class="info-card reveal" style="--d:240ms"><h3>Location</h3><p>'+esc(g.location)+'</p></div>'+
     (g.website?'<div class="info-card"><h3>Website</h3><p>'+esc(g.website)+'</p><a class="btn small ghost" href="'+esc(safeUrl(g.website))+'" target="_blank" rel="noopener">Visit Website</a></div>':"")+
   '</div>';
 }
 function contactHTML(){
-  return '<div class="split"><form class="form-card contact-form">'+
+  return '<div class="split"><form class="form-card contact-form reveal">'+
     '<div class="frow"><div class="field"><label>Your Name *</label><input name="cname" required placeholder="Full name"></div>'+
     '<div class="field"><label>Email / Phone *</label><input name="ccontact" required placeholder="Email or phone number"></div></div>'+
     '<div class="field"><label>Subject</label><input name="csubject" placeholder="What is this about?"></div>'+
@@ -1154,7 +1247,7 @@ function renderFooter(){
   var pages=[["home","Home"],["services","Services"],["portfolio","Portfolio"],["review","Review"],["about","About Me"],["blogs","Blogs"],["order","Order Now"],["contact","Contact"]];
   $("footerWrap").innerHTML =
     '<div class="footer-cols">'+
-      '<div><div class="footer-brand"><span class="brand-mark">'+esc(initials(g.name))+'</span><div><b>'+esc(g.name)+'</b><p style="margin:0">'+esc(g.role)+'</p></div></div>'+
+      '<div><div class="footer-brand"><span class="brand-mark'+(logoSrc()?" has-logo":"")+'">'+brandMarkInner()+'</span><div><b>'+esc(g.name)+'</b><p style="margin:0">'+esc(g.role)+'</p></div></div>'+
       '<p>'+esc(g.footerBio||g.tagline)+'</p>'+
       '<div class="social-icons">'+icons+'</div></div>'+
       '<div><h3>Quick Links</h3><ul class="footer-links">'+pages.map(function(pg){return '<li><button data-nav="'+pg[0]+'">'+pg[1]+'</button></li>';}).join("")+'</ul></div>'+
@@ -1248,7 +1341,7 @@ function goPage(page){
   window.scrollTo({top:0,behavior:"smooth"});
   observeReveals();
 }
-var revealObserver=null;
+var revealObserver=null, revealFallbackTimer=null;
 function observeReveals(){
   if(!("IntersectionObserver" in window)){
     document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");}); return;
@@ -1256,24 +1349,30 @@ function observeReveals(){
   if(revealObserver) revealObserver.disconnect();
   revealObserver=new IntersectionObserver(function(entries){
     entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); revealObserver.unobserve(en.target); } });
-  },{threshold:.05,rootMargin:"0px 0px 500px 0px"});
+  },{threshold:0,rootMargin:"0px 0px 1400px 0px"});
   document.querySelectorAll(".page.active .reveal:not(.in)").forEach(function(el){ revealObserver.observe(el); });
-  /* Safety fallback: content must never stay invisible if the observer does not fire */
-  setTimeout(function(){
-    document.querySelectorAll(".page.active .reveal:not(.in)").forEach(function(el){
+  /* Safety fallback: if the observer does not fire, reveal what is near the
+     viewport — content must never stay invisible. Below-fold items still
+     wait for their scroll-reveal. */
+  if(revealFallbackTimer) clearInterval(revealFallbackTimer);
+  var checks=0;
+  revealFallbackTimer=setInterval(function(){
+    checks++;
+    var pending=document.querySelectorAll(".page.active .reveal:not(.in)");
+    if(!pending.length || checks>40){ clearInterval(revealFallbackTimer); revealFallbackTimer=null; return; }
+    pending.forEach(function(el){
       var r=el.getBoundingClientRect();
-      if(r.top < window.innerHeight*1.6) el.classList.add("in");
+      if(r.top < window.innerHeight*1.25 && r.bottom > 0) el.classList.add("in");
     });
-  },700);
-  setTimeout(function(){
-    document.querySelectorAll(".reveal:not(.in)").forEach(function(el){ el.classList.add("in"); });
-  },2600);
+  },800);
 }
 document.addEventListener("click",function(e){
   var nav=e.target.closest("[data-nav]");
   if(nav){ if(aiOpen){ aiOpen=false; renderAI(); } goPage(nav.getAttribute("data-nav")); return; }
+  var sd=e.target.closest("[data-service-details]");
+  if(sd){ openServiceDetails(parseInt(sd.getAttribute("data-service-details"),10)); return; }
   var os=e.target.closest("[data-order-service]");
-  if(os){ if(aiOpen){ aiOpen=false; renderAI(); } goPage("order"); selectOrderService(os.getAttribute("data-order-service")); return; }
+  if(os){ closeServiceDetails(); if(aiOpen){ aiOpen=false; renderAI(); } goPage("order"); selectOrderService(os.getAttribute("data-order-service")); return; }
   var aiq=e.target.closest("[data-ai-q]");
   if(aiq){ aiAsk(aiq.getAttribute("data-ai-q")); return; }
   if(e.target.closest("[data-goto-cv]")){
@@ -1386,8 +1485,13 @@ function closeAdmin(){
   if(location.hash==="#admin"){ try{ history.replaceState(null,"","#"+currentPage); }catch(e){} }
 }
 $("adminOverlay").addEventListener("click",function(e){ if(e.target===this) closeAdmin(); });
+$("serviceOverlay").addEventListener("click",function(e){ if(e.target===this) closeServiceDetails(); });
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"){ closeAdmin(); closeBlog(); }
+  if(e.key==="Escape"){ closeAdmin(); closeBlog(); closeServiceDetails(); }
+  var card=e.target && e.target.closest ? e.target.closest("[data-service-details]") : null;
+  if(card && card.tagName==="ARTICLE" && (e.key==="Enter" || e.key===" ")){
+    e.preventDefault(); openServiceDetails(parseInt(card.getAttribute("data-service-details"),10)); return;
+  }
   if(e.ctrlKey && e.shiftKey && (e.key==="A" || e.key==="a")){ e.preventDefault(); openAdminPanel(); }
 });
 window.addEventListener("hashchange",function(){
@@ -1459,7 +1563,7 @@ function itemCard(list,i,title,inner){
 }
 function addBtn(list,label){ return '<button class="btn small" data-add="'+list+'">+ '+esc(label)+'</button>'; }
 var UPLOAD_NOTE="Direct uploads are saved in this browser only. For all visitors to see this media, paste a URL instead, or connect Supabase storage later.";
-function mediaField(label,target,value,meta,ph){
+function mediaField(label,target,value,meta,ph,imageOnly){
   value=String(value||"");
   var uploaded=isUploadValue(value);
   var urlValue=uploaded?"":value;
@@ -1479,10 +1583,10 @@ function mediaField(label,target,value,meta,ph){
   return '<div class="media-field"><label>'+esc(label)+'</label>'+
     '<input type="url" data-media-url="'+target+'" value="'+esc(urlValue)+'" placeholder="'+esc(ph||"Paste image URL, MP4 URL, or YouTube link")+'">'+
     '<div class="media-or">OR UPLOAD DIRECTLY</div>'+
-    '<label class="btn small ghost upload-label">⬆ Upload Photo / Video'+
-      '<input class="hidden-file" type="file" accept="image/*,video/*" data-media-file="'+target+'"></label>'+
+    '<label class="btn small ghost upload-label">⬆ '+(imageOnly?"Upload Logo Image":"Upload Photo / Video")+
+      '<input class="hidden-file" type="file" accept="'+(imageOnly?"image/*":"image/*,video/*")+'" data-media-file="'+target+'"></label>'+
     preview+
-    '<small class="upload-note">'+UPLOAD_NOTE+' Images are compressed automatically. Videos up to 50 MB (above 20 MB may be slow or fill browser storage — a URL is better for large videos).</small></div>';
+    '<small class="upload-note">'+UPLOAD_NOTE+(imageOnly?" Use a square PNG with transparent background for the cleanest look in the header, footer and browser tab icon.":" Images are compressed automatically. Videos up to 50 MB (above 20 MB may be slow or fill browser storage — a URL is better for large videos).")+'</small></div>';
 }
 function parseMediaTarget(target){
   var parts=String(target).split(":");
@@ -1539,8 +1643,37 @@ function finishUpload(target,value,meta){
   renderAll(); refreshAdminContent();
   toast(ok?"Uploaded and saved ✓ — shown on the website":"Uploaded, but browser storage is full — use a URL for this media instead.");
 }
+function compressLogo(file){
+  return new Promise(function(resolve,reject){
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      try{
+        var maxDim=512;
+        var scale=Math.min(1,maxDim/Math.max(img.naturalWidth,img.naturalHeight));
+        var canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL("image/png"));
+      }catch(err){ URL.revokeObjectURL(url); reject(err); }
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); reject(new Error("Could not read this image file.")); };
+    img.src=url;
+  });
+}
 function processMediaFile(file,target){
   if(!file) return;
+  if(target==="path:general.logo"){
+    if(!/^image\//i.test(file.type)){ toast("Please choose a logo image file (PNG, JPG, SVG or WebP)."); return; }
+    if(file.size>20*1024*1024){ toast("Logo image is too large ("+fmtSize(file.size)+"). Please use an image under 20 MB, or paste a logo URL instead."); return; }
+    var direct=(/image\/(gif|svg\+xml)/i.test(file.type) && file.size<2*1024*1024) ||
+               (/image\/png/i.test(file.type) && file.size<1500000);
+    (direct?readAsDataUrl(file):compressLogo(file)).then(function(dataUrl){
+      finishUpload(target,dataUrl,{name:file.name,size:Math.round(dataUrl.length*3/4),type:file.type,uploaded:true});
+    }).catch(function(){ toast("Could not process this logo image. Please try another file, or paste a logo URL instead."); });
+    return;
+  }
   var isVideo=/^video\//i.test(file.type), isImage=/^image\//i.test(file.type);
   if(!isVideo && !isImage){ toast("Please choose a photo or video file."); return; }
   if(isVideo){
@@ -1638,7 +1771,7 @@ function dbTable(title,headers,rows){
 }
 function databaseContent(){
   var g=state.general;
-  var settingsRows=Object.keys(g).map(function(k){ return [k, (k==="pin"||k==="pinHash") ? "••••" : g[k]]; });
+  var settingsRows=Object.keys(g).map(function(k){ var v=g[k]; return [k, (k==="pin"||k==="pinHash") ? "••••" : (v && typeof v==="object" ? JSON.stringify(v) : v)]; });
   var counts=[["settings",settingsRows.length],["services",state.services.length],["portfolio",state.portfolio.length],
     ["reviews",state.reviews.length],["blogs",state.blogs.length],["orders",state.orders.length],["messages",state.messages.length]];
   var h='<h4>Database</h4><p class="hint">In this single index.html file, all data is stored in the browser database (localStorage) on this device. '+
@@ -1674,7 +1807,7 @@ var BG_PRESETS=["#0b0f0e","#0a1120","#120a1f","#1a0f0a","#101418","#06231a","#1c
 function adminContent(){
   var g=state.general;
   if(adminTab==="general"){
-    return '<h4>General Settings</h4><p class="hint">Name, contact, hero photo/video and colours. Changes save automatically and appear on the site instantly.</p>'+
+    return '<h4>General Settings</h4><p class="hint">Logo, name, contact, hero photo/video and colours. Changes save automatically and appear on the site instantly.</p>'+
     '<div class="frow">'+field("Your Name","general.name",g.name)+field("Role / Title","general.role",g.role)+'</div>'+
     field("Hero Rotating Roles (comma separated)","general.roles",g.roles||"Full Stack Developer, SEO Expert, Video Editor, App Developer","text","Full Stack Developer, SEO Expert, Video Editor, App Developer","These roles type one after another in the homepage hero. Separate each role with a comma.")+
     area("Tagline (homepage hero text)","general.tagline",g.tagline,3)+
@@ -1685,6 +1818,7 @@ function adminContent(){
     '<div class="frow">'+field("Facebook URL","general.facebook",g.facebook,"url","https://facebook.com/...")+field("YouTube URL","general.youtube",g.youtube,"url","https://youtube.com/@...")+'</div>'+
     '<div class="frow">'+field("LinkedIn URL","general.linkedin",g.linkedin,"url","https://linkedin.com/in/...")+field("GitHub URL","general.github",g.github,"url","https://github.com/...")+'</div>'+
     '<div class="frow">'+field("Instagram URL","general.instagram",g.instagram,"url","https://instagram.com/...")+field("WhatsApp Number","general.whatsapp",g.whatsapp,"tel","+880 1XXX-XXXXXX")+'</div>'+
+    mediaField("Website Logo — URL or Direct Upload","path:general.logo",g.logo,g.logoMeta,"Paste logo image URL (PNG / JPG / SVG)",true)+
     mediaField("Hero Photo or Video — URL or Direct Upload","path:general.heroMedia",g.heroMedia,g.heroMediaMeta,"Paste image URL, MP4 URL, or YouTube link")+
     '<div class="field"><label>Background Colour</label><div class="swatches">'+
       BG_PRESETS.map(function(c){return '<button class="swatch'+(g.bg===c?" sel":"")+'" data-bgpreset="'+c+'" style="background:'+c+'" aria-label="Background '+c+'"></button>';}).join("")+
@@ -1697,6 +1831,7 @@ function adminContent(){
     h+=area("Professional Summary","cv.summary",cv.summary,4);
     h+='<h4 style="margin-top:26px">Homepage Stats</h4>';
     h+=(state.stats||[]).map(function(st,i){ return '<div class="frow">'+lfield("stats",i,"value","Stat Value",st.value)+lfield("stats",i,"label","Stat Label",st.label)+'</div>'; }).join("");
+    h+=area("Tools & Technologies (shown in CV, comma separated)","about.tools",state.about.tools,3,"Example: React, Node.js, Flutter, Supabase, REST APIs");
     h+='<h4 style="margin-top:26px">Skills</h4>';
     h+=cv.skills.map(function(s,i){ return itemCard("cv.skills",i,"Skill",
       '<div class="frow">'+lfield("cv.skills",i,"name","Skill Name",s.name)+lfield("cv.skills",i,"level","Level (0–100)",s.level,"number")+'</div>'); }).join("");
@@ -1716,7 +1851,7 @@ function adminContent(){
     return h;
   }
   if(adminTab==="services"){
-    return '<h4>Services</h4><p class="hint">Edit your services shown on the homepage and Services page. For each service, paste an image/video/YouTube URL or upload a photo/video directly.</p>'+
+    return '<h4>Services</h4><p class="hint">Service cards show only the photo/video, title and a View Details button. The description, features and price below appear inside View Details. Paste an image/video/YouTube URL or upload a photo/video directly.</p>'+
     state.services.map(function(s,i){ return itemCard("services",i,"Service",
       '<div class="frow">'+lfield("services",i,"icon","Icon (symbol / letters)",s.icon)+lfield("services",i,"title","Service Title",s.title)+'</div>'+
       larea("services",i,"desc","Description",s.desc,3)+
