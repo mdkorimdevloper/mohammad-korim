@@ -44,8 +44,6 @@ nav.main{margin-left:auto;display:flex;gap:4px;align-items:center}
 nav.main button{background:none;border:0;color:var(--muted);padding:10px 14px;border-radius:999px;min-height:44px;font-weight:600;transition:.35s}
 nav.main button:hover{color:var(--text)}
 nav.main button.active{color:#04120b;background:linear-gradient(135deg,var(--accent),var(--accent2))}
-.admin-btn{white-space:nowrap;margin-left:8px;border:1px solid var(--accent);color:var(--accent2);background:transparent;padding:9px 16px;border-radius:999px;min-height:44px;font-weight:700;transition:.35s}
-.admin-btn:hover{background:var(--accent);color:#04120b}
 .burger{display:none;margin-left:auto;background:var(--surface);border:1px solid var(--line);color:var(--text);width:44px;height:44px;border-radius:12px;font-size:1.2rem}
 /* Pages */
 .page{display:none;padding:56px 0 80px}
@@ -67,6 +65,9 @@ h3{margin:0 0 8px}
 .hero .anim{animation:riseSlow 1.3s cubic-bezier(.22,.8,.3,1) both}
 .hero .anim.d1{animation-delay:.15s}.hero .anim.d2{animation-delay:.3s}.hero .anim.d3{animation-delay:.45s}
 .hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+.hero-role{display:block;min-height:1.15em;max-width:100%;white-space:nowrap;overflow:hidden;font-size:clamp(1.5rem,7vw,3.05rem);line-height:1.15}
+.type-cursor{display:inline-block;margin-left:.14em;color:var(--accent2);font-weight:400;animation:cursorBlink 1s step-end infinite}
+@keyframes cursorBlink{0%,100%{opacity:1}50%{opacity:0}}
 .hero-media{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:var(--surface);aspect-ratio:4/4.4;box-shadow:var(--shadow);animation:riseSlow 1.5s .25s cubic-bezier(.22,.8,.3,1) both}
 .hero-media img,.hero-media video,.hero-media iframe{width:100%;height:100%;object-fit:cover;display:block;border:0}
 .mk-placeholder{width:100%;height:100%;display:grid;place-items:center;text-align:center;background:radial-gradient(600px 400px at 70% 20%,color-mix(in srgb,var(--accent) 32%,transparent),transparent 60%),linear-gradient(160deg,var(--surface2),var(--bg));padding:32px}
@@ -330,7 +331,6 @@ footer p{color:var(--muted);margin:6px 0}
   nav.main.open{display:flex}
   nav.main button{text-align:left;padding:13px 16px}
   .burger{display:block}
-  .admin-btn{margin-left:0;padding:8px 13px}
   .header-in{gap:8px}
   .brand{gap:9px}
   .brand-mark{width:40px;height:40px}
@@ -388,7 +388,6 @@ footer p{color:var(--muted);margin:6px 0}
       <button data-nav="blogs">Blogs</button>
     </nav>
     <button class="btn small order-btn" data-nav="order">Order Now</button>
-    <button class="admin-btn" id="openAdmin">⚙ Admin</button>
   </div>
 </header>
 
@@ -557,7 +556,7 @@ footer p{color:var(--muted);margin:6px 0}
   <div class="modal" id="blogModal"></div>
 </div>
 
-<!-- Admin overlay -->
+<!-- Overlay -->
 <div class="overlay" id="adminOverlay" role="dialog" aria-modal="true">
   <div id="adminRoot"></div>
 </div>
@@ -568,10 +567,11 @@ footer p{color:var(--muted);margin:6px 0}
 
 <script>
 "use strict";
-/* ============ Default content (all editable from Admin Panel) ============ */
+/* ============ Default content ============ */
 var DEFAULT_DATA = {
   general:{
     name:"Mohammad Korim", role:"Full Stack Developer & SEO Expert",
+    roles:"Full Stack Developer, SEO Expert, Video Editor, App Developer",
     tagline:"Professional Website Developer, Software Developer, AI expert and SEO Specialist helping businesses grow with modern digital solutions.",
     footerBio:"Experienced Full Stack Developer & SEO Specialist with a passion for growing businesses through digital solutions.",
     email:"mdkorimdeveloper@gmail.com", email2:"korimseospecialist@gmail.com",
@@ -580,7 +580,7 @@ var DEFAULT_DATA = {
     facebook:"https://www.facebook.com/profile.php?id=61589780823437", youtube:"", instagram:"",
     linkedin:"https://www.linkedin.com/in/md-korim-seo-specialist",
     github:"https://github.com/mdkorimdevloper", whatsapp:"https://wa.me/8801625316396",
-    heroMedia:"https://i.postimg.cc/rs7BS7xF/file-000000003d948207ac0d1ae3ccdc0cc7.png", heroMediaMeta:null, bg:"#0b0f0e", accent:"#22e58f", pin:"1234"
+    heroMedia:"https://i.postimg.cc/rs7BS7xF/file-000000003d948207ac0d1ae3ccdc0cc7.png", heroMediaMeta:null, bg:"#0b0f0e", accent:"#22e58f"
   },
   stats:[
     {value:"20+",label:"Projects Done"},
@@ -605,7 +605,7 @@ var DEFAULT_DATA = {
     ]
   },
   services:[
-    {icon:"</>",title:"Full Stack E-Commerce Website",desc:"Complete online shop with product management, secure payments and an admin dashboard — built for sales and growth.",media:"https://i.postimg.cc/FFLtgsWT/file-000000009d0081fa8c7959af5ce5a108.png",mediaMeta:null,price:"Contact for price",features:"Next.js and Node.js\nMongoDB database\nPayment Gateway integration\nAdmin Dashboard\nSEO friendly\nDelivery: 7–14 days"},
+    {icon:"</>",title:"Full Stack E-Commerce Website",desc:"Complete online shop with product management, secure payments and a dashboard — built for sales and growth.",media:"https://i.postimg.cc/FFLtgsWT/file-000000009d0081fa8c7959af5ce5a108.png",mediaMeta:null,price:"Contact for price",features:"Next.js and Node.js\nMongoDB database\nPayment Gateway integration\nDashboard\nSEO friendly\nDelivery: 7–14 days"},
     {icon:"◈",title:"Web Development Service",desc:"Modern, responsive and SEO friendly websites for businesses, portfolios and brands — premium design on every device.",media:"https://i.postimg.cc/2ysBPdgP/1787666532892.png",mediaMeta:null,price:"Contact for price",features:"Responsive design for mobile, tablet and desktop\nSEO friendly structure\nFast loading and clean code\nDelivery: 7–14 days"},
     {icon:"⬡",title:"Full Stack Website Development",desc:"Complete full stack websites with front-end, back-end, database and APIs — everything your business needs online.",media:"",mediaMeta:null,price:"Contact for price",features:"React / Next.js front-end\nNode.js / Python back-end\nDatabase and REST API integration\nDelivery: 5–10 days"},
     {icon:"⚙",title:"Custom Software Development",desc:"Custom software built around your business process — management systems, tools and API integrations.",media:"",mediaMeta:null,price:"Contact for price",features:"Custom business software\nAPI integration\nDatabase management (SQL/NoSQL)\nDelivery: 7–21 days"},
@@ -668,7 +668,7 @@ function loadState(){
         if(Array.isArray(old.orders)) fresh.orders = old.orders;
         if(Array.isArray(old.messages)) fresh.messages = old.messages;
         if(old.general){
-          if(old.general.pin) fresh.general.pin = old.general.pin;
+          if(old.general.pin){ fresh.general.pin = old.general.pin; delete fresh.general.pinHash; }
           if(old.general.bg) fresh.general.bg = old.general.bg;
           if(old.general.accent) fresh.general.accent = old.general.accent;
         }
@@ -686,13 +686,14 @@ function mergeData(d){
     var fresh = clone(DEFAULT_DATA);
     if(Array.isArray(d.orders)) fresh.orders=d.orders;
     if(Array.isArray(d.messages)) fresh.messages=d.messages;
-    if(d.general.pin) fresh.general.pin=d.general.pin;
+    if(d.general.pin){ fresh.general.pin=d.general.pin; delete fresh.general.pinHash; }
     if(d.general.bg) fresh.general.bg=d.general.bg;
     if(d.general.accent) fresh.general.accent=d.general.accent;
     return fresh;
   }
   var base = clone(DEFAULT_DATA);
   ["general","cv","about","ai"].forEach(function(k){ if(d[k]) for(var p in d[k]) base[k][p]=d[k][p]; });
+  if(d.general && d.general.pin && !d.general.pinHash) delete base.general.pinHash;
   ["services","portfolio","reviews","blogs","orders","messages","stats"].forEach(function(k){ if(Array.isArray(d[k])) base[k]=d[k]; });
   var catMap={"Video":"Video Editing","Video Editing":"Video Editing","App":"Apps","Apps":"Apps","Website":"Website","SEO":"SEO"};
   base.portfolio.forEach(function(pr){ pr.category = catMap[pr.category] || "Website"; });
@@ -813,7 +814,7 @@ function mediaHTML(url, alt, phTitle, phSub, meta){
     var src = resolveMedia(url);
     if(!src) return '<div class="media-ph"><div><b>'+esc(phTitle)+'</b><span>Loading uploaded media…</span></div></div>';
     if(isVideoValue(url,meta)) return '<video src="'+esc(src)+'" controls playsinline preload="metadata"></video>';
-    return '<img src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy" onerror="this.parentNode.innerHTML=\'<div class=&quot;media-ph&quot;><div><b>'+esc(phTitle)+'</b><span>Image could not load — check the URL in Admin Panel</span></div></div>\'">';
+    return '<img src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy" onerror="this.parentNode.innerHTML=\'<div class=&quot;media-ph&quot;><div><b>'+esc(phTitle)+'</b><span>Image could not load</span></div></div>\'">';
   }
   return '<div class="media-ph"><div><b>'+esc(phTitle)+'</b><span>'+esc(phSub)+'</span></div></div>';
 }
@@ -882,7 +883,7 @@ function renderHero(){
   $("heroWrap").innerHTML =
     '<div>'+
       '<p class="eyebrow anim">Welcome to '+esc(g.name)+'\'s Portfolio</p>'+
-      '<h1 class="anim d1">I am '+esc(g.name)+'<br><span class="accent">'+esc(g.role)+'</span></h1>'+
+      '<h1 class="anim d1">I am '+esc(g.name)+'<br><span class="hero-role accent" aria-label="'+esc(heroRoles().join(", "))+'"><span id="typedRole" aria-hidden="true">'+esc(typedDisplayText())+'</span><span class="type-cursor" aria-hidden="true">|</span></span></h1>'+
       '<p class="lead anim d2">'+esc(g.tagline)+'</p>'+
       '<div class="hero-cta anim d3">'+
         '<button class="btn" data-nav="portfolio">View My Work</button>'+
@@ -897,6 +898,52 @@ function renderHero(){
     '<button class="btn" data-nav="order">Order Now</button>'+
     '<button class="btn ghost" data-nav="contact">Contact Me</button>'+
     '<button class="btn ghost" data-nav="portfolio">See Portfolio</button>';
+  startTyping();
+}
+
+/* ============ Hero rotating typing roles ============ */
+var DEFAULT_ROLES=["Full Stack Developer","SEO Expert","Video Editor","App Developer"];
+function heroRoles(){
+  var list=String(state.general.roles||"").split(",").map(function(r){return r.trim();}).filter(Boolean);
+  return list.length?list:DEFAULT_ROLES.slice();
+}
+var typedIdx=0, typedLen=0, typedDeleting=false, typedTimer=null, typedSig="";
+function typedDisplayText(){
+  var roles=heroRoles();
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return roles[typedIdx%roles.length];
+  return roles[typedIdx%roles.length].slice(0,typedLen);
+}
+function startTyping(){
+  var sig=heroRoles().join("|");
+  if(sig!==typedSig){ typedSig=sig; typedIdx=0; typedLen=0; typedDeleting=false; }
+  if(typedTimer) return;
+  var reduced=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  typedTimer=setTimeout(typedStep, reduced?3000:(typedLen?60:450));
+}
+function typedStep(){
+  typedTimer=null;
+  var el=$("typedRole"), roles=heroRoles();
+  var sig=roles.join("|");
+  if(sig!==typedSig){ typedSig=sig; typedIdx=0; typedLen=0; typedDeleting=false; }
+  var word=roles[typedIdx%roles.length];
+  var delay;
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    typedIdx=(typedIdx+1)%roles.length;
+    if(el) el.textContent=roles[typedIdx];
+    delay=3000;
+  }else if(!typedDeleting){
+    typedLen++;
+    if(el) el.textContent=word.slice(0,typedLen);
+    if(typedLen>=word.length){ typedDeleting=true; delay=1600; }
+    else delay=80;
+  }else{
+    typedLen--;
+    if(el) el.textContent=word.slice(0,Math.max(0,typedLen));
+    if(typedLen<=0){ typedDeleting=false; typedIdx=(typedIdx+1)%roles.length; delay=380; }
+    else delay=38;
+  }
+  typedTimer=setTimeout(typedStep,delay);
 }
 window.__mkPh = function(){ return mkPlaceholder(); };
 function mkPlaceholder(){
@@ -919,12 +966,12 @@ function serviceCard(svc,detailed){
 }
 function renderServices(){
   $("servicesGrid").innerHTML = state.services.map(function(svc){ return serviceCard(svc,false); }).join("")
-    || '<div class="empty">No services yet — add them from Admin Panel.</div>';
+    || '<div class="empty">No services yet.</div>';
 }
 function renderServicesPage(){
   var el=$("servicesPageGrid"); if(!el) return;
   el.innerHTML = state.services.map(function(svc){ return serviceCard(svc,true); }).join("")
-    || '<div class="empty">No services yet — add them from Admin Panel.</div>';
+    || '<div class="empty">No services yet.</div>';
 }
 function renderCV(){
   var g=state.general, cv=state.cv;
@@ -988,7 +1035,7 @@ function downloadCV(){
 }
 function projectCard(pr){
   var link=safeUrl(pr.link);
-  return '<article class="card media-card"><div class="media-box">'+mediaHTML(pr.media,pr.title,initials(pr.title),"Add image / video URL or upload a file in Admin Panel",pr.mediaMeta)+'</div>'+
+  return '<article class="card media-card"><div class="media-box">'+mediaHTML(pr.media,pr.title,initials(pr.title),"Project preview coming soon",pr.mediaMeta)+'</div>'+
     '<div class="media-body"><span class="tag">'+esc(pr.category)+'</span><h3>'+esc(pr.title)+'</h3><p>'+esc(pr.desc)+'</p><div class="spacer"></div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
     (link?'<a class="btn small ghost" href="'+esc(link)+'" target="_blank" rel="noopener">View Project ↗</a>':"")+
@@ -1010,20 +1057,20 @@ function renderHomePortfolio(){
   f.innerHTML=filterButtons(homeFilter,"data-home-filter");
   var items=state.portfolio.filter(function(pr){ return homeFilter==="All"||pr.category===homeFilter; }).slice(0,6);
   g.innerHTML=items.map(projectCard).join("")
-    || '<div class="empty">No projects in this category yet — add them from Admin Panel → Portfolio.</div>';
+    || '<div class="empty">No projects in this category yet.</div>';
 }
 function renderPortfolio(){
   $("portfolioFilters").innerHTML=filterButtons(portfolioFilter,"data-filter");
   var items=state.portfolio.filter(function(pr){ return portfolioFilter==="All"||pr.category===portfolioFilter; });
   $("portfolioGrid").innerHTML = items.map(projectCard).join("")
-    || '<div class="empty">No projects in this category yet — add them from Admin Panel → Portfolio.</div>';
+    || '<div class="empty">No projects in this category yet.</div>';
 }
 function renderReviews(){
   $("reviewsGrid").innerHTML = state.reviews.map(function(r){
     var av=(r.avatar && resolveMedia(safeUrl(r.avatar))) ? mediaTag(r.avatar,r.name,r.avatarMeta) : esc(initials(r.name));
     return '<article class="card review-card reveal">'+stars(r.rating)+'<p>“'+esc(r.text)+'”</p>'+
       '<div class="review-who"><div class="avatar">'+av+'</div><div><b>'+esc(r.name)+'</b><span>'+esc(r.role)+'</span></div></div></article>';
-  }).join("") || '<div class="empty">No reviews yet — add them from Admin Panel → Reviews.</div>';
+  }).join("") || '<div class="empty">No reviews yet.</div>';
 }
 function renderAbout(){
   var a=state.about, g=state.general, photo=safeUrl(a.photo);
@@ -1043,10 +1090,10 @@ function renderAbout(){
 }
 function renderBlogs(){
   $("blogsGrid").innerHTML = state.blogs.map(function(b,i){
-    return '<button class="card media-card blog-card reveal" data-blog="'+i+'"><div class="media-box">'+mediaHTML(b.cover,b.title,"✎","Add cover image URL or upload a file in Admin Panel",b.coverMeta)+'</div>'+
+    return '<button class="card media-card blog-card reveal" data-blog="'+i+'"><div class="media-box">'+mediaHTML(b.cover,b.title,"✎","Cover image coming soon",b.coverMeta)+'</div>'+
       '<div class="media-body"><span class="tag">'+esc(b.category)+'</span><h3>'+esc(b.title)+'</h3>'+
       (b.date?'<div class="date">'+esc(b.date)+'</div>':'')+'<p>'+esc(b.excerpt)+'</p><div class="spacer"></div><span class="accent" style="font-weight:700">Read Article →</span></div></button>';
-  }).join("") || '<div class="empty">No blog posts yet. Add your first article from Admin Panel → Blogs — paste a cover image URL or upload a photo/video directly.</div>';
+  }).join("") || '<div class="empty">No blog posts yet. Check back soon for new articles.</div>';
 }
 function contactInfoCards(){
   var g=state.general, wa=waLink(g.whatsapp||g.phone,"Hello "+g.name+", I want to discuss a project.");
@@ -1091,7 +1138,7 @@ function socialIcon(name,url){
     "GitHub":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.2-4.6-1.1-4.6-4.9 0-1.1.4-2 1-2.7-.1-.2-.4-1.2.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.4 4.7-4.6 4.9.4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>',
     "WhatsApp":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>'
   };
-  if(!url) return '<span class="social-icon disabled" role="img" aria-label="'+name+' (add URL in Admin Panel)" title="'+name+' — add URL in Admin Panel">'+(icons[name]||esc(name.slice(0,2)))+'</span>';
+  if(!url) return '<span class="social-icon disabled" role="img" aria-label="'+name+'">'+(icons[name]||esc(name.slice(0,2)))+'</span>';
   return '<a class="social-icon" href="'+esc(url)+'" target="_blank" rel="noopener" aria-label="'+name+'" title="'+name+'">'+(icons[name]||esc(name.slice(0,2)))+'</a>';
 }
 function renderFooter(){
@@ -1168,7 +1215,7 @@ function aiAnswer(q){
   if(/video|edit|reel|youtube/.test(t))
     return {from:"bot",text:"Video Editing service: professional editing for reels, ads, documentaries and YouTube — with motion graphics, subtitles and clean sound. See samples in the Portfolio under Video Editing.",actions:[["portfolio","Video Portfolio"],["order","Order Video Editing"]]};
   if(/e-?commerce|shop|store|website|web|site|ওয়েবসাইট/.test(t))
-    return {from:"bot",text:"Website services: Full Stack E-Commerce Website (Next.js, Node.js, MongoDB, Payment Gateway, Admin Dashboard, SEO — 7–14 days), Web Development Service (responsive, SEO friendly — 7–14 days) and Full Stack Website Development (5–10 days).",actions:[["services","View Services"],["order","Order Website"]]};
+    return {from:"bot",text:"Website services: Full Stack E-Commerce Website (Next.js, Node.js, MongoDB, Payment Gateway, Dashboard, SEO — 7–14 days), Web Development Service (responsive, SEO friendly — 7–14 days) and Full Stack Website Development (5–10 days).",actions:[["services","View Services"],["order","Order Website"]]};
   if(/app|mobile|android|ios|অ্যাপ/.test(t))
     return {from:"bot",text:"App Development service: user-friendly mobile apps with clean design and smooth performance for your business or startup idea.",actions:[["services","View Services"],["order","Order App"]]};
   if(/seo|google|rank|search|marketing|ads/.test(t))
@@ -1328,28 +1375,65 @@ $("blogOverlay").addEventListener("click",function(e){ if(e.target===this) close
 
 /* ============ Admin Panel ============ */
 var ADMIN_TABS=[["general","General"],["cv","Home / CV"],["services","Services"],["portfolio","Portfolio"],["reviews","Reviews"],["blogs","Blogs"],["about","About Me"],["orders","Orders"],["messages","Messages"],["ai","AI Agent"],["database","Database"]];
-$("openAdmin").addEventListener("click",function(){
+function openAdminPanel(){
+  if(location.hash==="#admin"){ try{ history.replaceState(null,"","#"+currentPage); }catch(e){} }
   $("adminOverlay").classList.add("open");
   if(adminUnlocked) renderAdmin(); else renderLogin();
-});
-function closeAdmin(){ $("adminOverlay").classList.remove("open"); }
+}
+function closeAdmin(){
+  $("adminOverlay").classList.remove("open");
+  $("adminRoot").innerHTML="";
+  if(location.hash==="#admin"){ try{ history.replaceState(null,"","#"+currentPage); }catch(e){} }
+}
 $("adminOverlay").addEventListener("click",function(e){ if(e.target===this) closeAdmin(); });
-document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ closeAdmin(); closeBlog(); } });
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){ closeAdmin(); closeBlog(); }
+  if(e.ctrlKey && e.shiftKey && (e.key==="A" || e.key==="a")){ e.preventDefault(); openAdminPanel(); }
+});
+window.addEventListener("hashchange",function(){
+  var h=(location.hash||"").replace("#","");
+  if(h==="admin"){
+    try{ history.replaceState(null,"","#"+currentPage); }catch(e){}
+    openAdminPanel();
+  }else if(["home","services","portfolio","review","about","blogs","order","contact"].indexOf(h)>=0 && h!==currentPage){
+    goPage(h);
+  }
+});
 
+function pinHashValue(v){
+  var h1=0xdeadbeef, h2=0x41c6ce57, str="mk-pin:"+String(v);
+  for(var i=0;i<str.length;i++){ var ch=str.charCodeAt(i);
+    h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return "h1:"+("0000000"+(h2>>>0).toString(16)).slice(-8)+("0000000"+(h1>>>0).toString(16)).slice(-8);
+}
+function pinMatches(input){
+  if(state.general.pinHash) return pinHashValue(input)===state.general.pinHash;
+  if(state.general.pin) return String(input)===String(state.general.pin);
+  return false;
+}
 function renderLogin(){
+  var firstUse=!state.general.pinHash && !state.general.pin;
   $("adminRoot").innerHTML =
     '<div class="login-box"><div class="mk-circle">'+esc(initials(state.general.name))+'</div>'+
-    '<h3 style="font-size:1.4rem">Admin Panel</h3>'+
-    '<p style="color:var(--muted)">Enter your PIN to control every page of this website.</p>'+
-    '<div class="field"><input class="pin-input" id="pinInput" type="password" inputmode="numeric" placeholder="••••" aria-label="Admin PIN"></div>'+
+    '<h3 style="font-size:1.4rem">'+(firstUse?"Set PIN":"Enter PIN")+'</h3>'+
+    '<div class="field"><input class="pin-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="'+(firstUse?"Set PIN":"Enter PIN")+'" aria-label="'+(firstUse?"Set PIN":"Enter PIN")+'"></div>'+
     '<p class="err" id="pinErr"></p>'+
-    '<button class="btn" id="pinBtn" style="width:100%;justify-content:center">Unlock Admin Panel</button>'+
-    '<p style="color:var(--muted);font-size:.9rem;margin-top:16px">First time? Default PIN is <b style="color:var(--accent2)">1234</b> — change it in Admin → Database after login.</p>'+
-    '<button class="btn ghost small" id="loginClose">Close</button></div>';
+    '<button class="btn" id="pinBtn" style="width:100%;justify-content:center">'+(firstUse?"Save PIN":"Unlock")+'</button>'+
+    '<button class="btn ghost small" id="loginClose" style="margin-top:14px">Close</button></div>';
   function tryPin(){
-    if($("pinInput").value === String(state.general.pin||"1234")){
-      adminUnlocked=true; renderAdmin(); toast("Welcome to Admin Panel");
-    }else{ $("pinErr").textContent="Wrong PIN. Please try again."; }
+    var value=$("pinInput").value;
+    if(firstUse){
+      if(String(value).length<4){ $("pinErr").textContent="Please choose a PIN of at least 4 digits."; return; }
+      state.general.pinHash=pinHashValue(value); delete state.general.pin; save();
+      adminUnlocked=true; renderAdmin(); toast("Welcome");
+      return;
+    }
+    if(pinMatches(value)){
+      if(state.general.pin){ state.general.pinHash=pinHashValue(state.general.pin); delete state.general.pin; save(); }
+      adminUnlocked=true; renderAdmin(); toast("Welcome");
+    }else{ $("pinErr").textContent="Incorrect PIN. Please try again."; }
   }
   $("pinBtn").addEventListener("click",tryPin);
   $("pinInput").addEventListener("keydown",function(e){ if(e.key==="Enter") tryPin(); });
@@ -1554,7 +1638,7 @@ function dbTable(title,headers,rows){
 }
 function databaseContent(){
   var g=state.general;
-  var settingsRows=Object.keys(g).map(function(k){ return [k, k==="pin" ? "••••" : g[k]]; });
+  var settingsRows=Object.keys(g).map(function(k){ return [k, (k==="pin"||k==="pinHash") ? "••••" : g[k]]; });
   var counts=[["settings",settingsRows.length],["services",state.services.length],["portfolio",state.portfolio.length],
     ["reviews",state.reviews.length],["blogs",state.blogs.length],["orders",state.orders.length],["messages",state.messages.length]];
   var h='<h4>Database</h4><p class="hint">In this single index.html file, all data is stored in the browser database (localStorage) on this device. '+
@@ -1577,7 +1661,8 @@ function databaseContent(){
     '<div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn small" id="exportBtn">⬇ Export Settings (JSON)</button>'+
     '<button class="btn small ghost" id="importBtn">⬆ Import Settings (JSON)</button></div></div>';
   h+='<div class="item-card"><div class="item-head"><b>Admin PIN</b></div>'+
-    field("Change Admin PIN","general.pin",g.pin,"text","New PIN","Default PIN is 1234. Change it here, then press Save Changes.")+'</div>';
+    '<div class="field"><label>Change PIN</label><input type="password" data-pin-change value="" placeholder="New PIN" autocomplete="off">'+
+    '<small>Type a new PIN, then press Save Changes. Leave empty to keep the current PIN.</small></div></div>';
   h+='<div class="item-card"><div class="item-head"><b>Reset Website</b></div>'+
     '<p style="color:var(--muted);margin-top:0">Restore all pages to Mohammad Korim\'s real default content. Export a backup first if you want to keep your edits.</p>'+
     '<button class="btn small danger" id="resetBtn">'+(resetArmed?"Click again to confirm reset":"Reset to Default")+'</button></div>';
@@ -1591,6 +1676,7 @@ function adminContent(){
   if(adminTab==="general"){
     return '<h4>General Settings</h4><p class="hint">Name, contact, hero photo/video and colours. Changes save automatically and appear on the site instantly.</p>'+
     '<div class="frow">'+field("Your Name","general.name",g.name)+field("Role / Title","general.role",g.role)+'</div>'+
+    field("Hero Rotating Roles (comma separated)","general.roles",g.roles||"Full Stack Developer, SEO Expert, Video Editor, App Developer","text","Full Stack Developer, SEO Expert, Video Editor, App Developer","These roles type one after another in the homepage hero. Separate each role with a comma.")+
     area("Tagline (homepage hero text)","general.tagline",g.tagline,3)+
     '<div class="frow">'+field("Email","general.email",g.email,"email","you@example.com")+field("Second Email","general.email2",g.email2,"email","you@example.com")+'</div>'+
     '<div class="frow">'+field("Phone / WhatsApp","general.phone",g.phone,"tel","+880 1XXX-XXXXXX")+field("Location","general.location",g.location)+'</div>'+
@@ -1756,6 +1842,13 @@ function newItem(list){
 }
 function handleAdminInput(e){
   var el=e.target;
+  if(el.hasAttribute("data-pin-change")){
+    if(e.type==="change" && el.value){
+      state.general.pinHash=pinHashValue(el.value); delete state.general.pin; save();
+      toast("PIN updated \u2713");
+    }
+    return;
+  }
   if(el.hasAttribute("data-media-file")){
     if(el._processing) return;
     var file=el.files&&el.files[0];
@@ -1813,7 +1906,7 @@ $("adminRoot").addEventListener("click",function(e){
   if(delMsg){ state.messages.splice(parseInt(delMsg.getAttribute("data-del-message"),10),1); save(); refreshAdminContent(); toast("Message deleted"); return; }
   if(e.target.closest("#exportBtn")){ exportData(); return; }
   if(e.target.closest("#importBtn")){ $("importFile").click(); return; }
-  if(e.target.closest("#lockBtn")){ adminUnlocked=false; renderLogin(); return; }
+  if(e.target.closest("#lockBtn")){ adminUnlocked=false; closeAdmin(); return; }
   if(e.target.closest("#resetBtn")){
     if(!resetArmed){ resetArmed=true; refreshAdminContent(); return; }
     cleanupBlobsIn(state); state=clone(DEFAULT_DATA); resetArmed=false; save(); renderAll(); refreshAdminContent(); toast("Website reset to default");
@@ -1862,6 +1955,7 @@ renderAll();
 hydrateUploadedMedia();
 var startHash=(location.hash||"").replace("#","");
 goPage(["home","services","portfolio","review","about","blogs","order","contact"].indexOf(startHash)>=0 ? startHash : "home");
+if(startHash==="admin") openAdminPanel();
 </script>
 </body>
 </html>
