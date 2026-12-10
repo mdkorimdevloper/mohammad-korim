@@ -9,7 +9,13 @@
 <meta property="og:title" content="Mohammad Korim — Full Stack Developer &amp; SEO Expert">
 <meta property="og:description" content="Website Development · App Development · Video Editing · SEO Expert">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://mohammad-korim.vercel.app/">
+<meta property="og:image" content="https://i.postimg.cc/rs7BS7xF/file-000000003d948207ac0d1ae3ccdc0cc7.png">
+<meta property="og:image:alt" content="Mohammad Korim — Full Stack Developer &amp; SEO Expert">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mohammad Korim — Full Stack Developer &amp; SEO Expert">
+<meta name="twitter:description" content="Website Development · App Development · Video Editing · SEO Expert">
+<meta name="twitter:image" content="https://i.postimg.cc/rs7BS7xF/file-000000003d948207ac0d1ae3ccdc0cc7.png">
 <link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f0e'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='24' font-weight='bold' fill='%2334f5a5' text-anchor='middle'%3EMK%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -31,6 +37,9 @@ a{color:var(--accent2)}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 img,video,iframe{max-width:100%}
+video{pointer-events:none}
+video::-webkit-media-controls,video::-webkit-media-controls-enclosure,video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none}
+.hero-media iframe,.media-box iframe,.article-cover iframe,.svc-media iframe,.service-detail-media iframe{pointer-events:none}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 /* Header */
 header{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
@@ -854,11 +863,11 @@ function youtubeId(url){
 function mediaHTML(url, alt, phTitle, phSub, meta){
   url = safeUrl(url);
   var yt = youtubeId(url);
-  if(yt) return '<iframe src="https://www.youtube.com/embed/'+yt+'" title="'+esc(alt)+'" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+  if(yt) return '<iframe src="https://www.youtube.com/embed/'+yt+'?autoplay=1&mute=1&loop=1&playlist='+yt+'&controls=0&playsinline=1&rel=0&modestbranding=1" title="'+esc(alt)+'" allow="autoplay; encrypted-media" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>';
   if(url){
     var src = resolveMedia(url);
     if(!src) return '<div class="media-ph"><div><b>'+esc(phTitle)+'</b><span>Loading uploaded media…</span></div></div>';
-    if(isVideoValue(url,meta)) return '<video src="'+esc(src)+'" controls playsinline preload="metadata"></video>';
+    if(isVideoValue(url,meta)) return '<video src="'+esc(src)+'" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>';
     return '<img src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy" onerror="this.parentNode.innerHTML=\'<div class=&quot;media-ph&quot;><div><b>'+esc(phTitle)+'</b><span>Image could not load</span></div></div>\'">';
   }
   return '<div class="media-ph"><div><b>'+esc(phTitle)+'</b><span>'+esc(phSub)+'</span></div></div>';
@@ -867,8 +876,14 @@ function mediaTag(url, alt, meta, cls, autoplay){
   url=safeUrl(url); if(!url) return "";
   var src=resolveMedia(url); if(!src) return "";
   if(isVideoValue(url,meta))
-    return '<video '+(cls?'class="'+cls+'" ':"")+'src="'+esc(src)+'" '+(autoplay?"autoplay muted loop ":"")+'controls playsinline preload="metadata"></video>';
+    return '<video '+(cls?'class="'+cls+'" ':"")+'src="'+esc(src)+'" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>';
   return '<img '+(cls?'class="'+cls+'" ':"")+'src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy">';
+}
+function playAllVideos(){
+  document.querySelectorAll('video').forEach(function(v){
+    v.muted=true; v.loop=true; v.playsInline=true; v.removeAttribute('controls');
+    var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){});
+  });
 }
 function stars(n){
   n = Math.max(0, Math.min(5, parseInt(n,10)||0));
@@ -928,11 +943,11 @@ function renderAll(){
   $("brandName").textContent = g.name;
   $("brandRole").textContent = g.role;
   renderHero(); renderServices(); renderServicesPage(); renderHomePortfolio(); renderCV(); renderPortfolio(); renderReviews(); renderAbout(); renderBlogs(); renderContact(); renderFooter(); renderAI(); populateOrderServices();
-  observeReveals();
+  observeReveals(); playAllVideos();
 }
 function renderHero(){
   var g=state.general, media=safeUrl(g.heroMedia), yt=youtubeId(media), mediaInner;
-  if(yt) mediaInner='<iframe src="https://www.youtube.com/embed/'+yt+'" title="'+esc(g.name)+' intro video" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  if(yt) mediaInner='<iframe src="https://www.youtube.com/embed/'+yt+'?autoplay=1&mute=1&loop=1&playlist='+yt+'&controls=0&playsinline=1&rel=0&modestbranding=1" title="'+esc(g.name)+' intro video" allow="autoplay; encrypted-media" tabindex="-1" aria-hidden="true"></iframe>';
   else if(media && resolveMedia(media)) mediaInner=mediaTag(media,g.name,g.heroMediaMeta,"",true);
   else if(media) mediaInner=mkPlaceholder();
   else mediaInner=mkPlaceholder();
@@ -1140,7 +1155,10 @@ function categoryService(cat){
   return map[cat]||"Web Development Service";
 }
 function filterButtons(active,attr){
-  return PORTFOLIO_CATS.map(function(c){
+  var cats=PORTFOLIO_CATS.filter(function(c){
+    return c==="All" || state.portfolio.some(function(pr){return pr.category===c;});
+  });
+  return cats.map(function(c){
     return '<button '+attr+'="'+c+'" class="'+(active===c?"active":"")+'">'+c+'</button>';
   }).join("");
 }
