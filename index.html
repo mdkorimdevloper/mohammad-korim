@@ -9,13 +9,7 @@
 <meta property="og:title" content="Mohammad Korim — Full Stack Developer &amp; SEO Expert">
 <meta property="og:description" content="Website Development · App Development · Video Editing · SEO Expert">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://mohammad-korim.vercel.app/">
-<meta property="og:image" content="https://i.postimg.cc/rs7BS7xF/file-000000003d948207ac0d1ae3ccdc0cc7.png">
-<meta property="og:image:alt" content="Mohammad Korim — Full Stack Developer &amp; SEO Expert">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Mohammad Korim — Full Stack Developer &amp; SEO Expert">
-<meta name="twitter:description" content="Website Development · App Development · Video Editing · SEO Expert">
-<meta name="twitter:image" content="https://i.postimg.cc/rs7BS7xF/file-000000003d948207ac0d1ae3ccdc0cc7.png">
+<meta name="twitter:card" content="summary">
 <link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f0e'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='24' font-weight='bold' fill='%2334f5a5' text-anchor='middle'%3EMK%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -37,9 +31,6 @@ a{color:var(--accent2)}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 img,video,iframe{max-width:100%}
-video{pointer-events:none}
-video::-webkit-media-controls,video::-webkit-media-controls-enclosure,video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none}
-.hero-media iframe,.media-box iframe,.article-cover iframe,.svc-media iframe,.service-detail-media iframe{pointer-events:none}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 /* Header */
 header{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
@@ -164,6 +155,15 @@ footer p{color:var(--muted);margin:6px 0}
 .socials a{border:1px solid var(--line);color:var(--text);text-decoration:none;border-radius:999px;padding:10px 18px;min-height:44px;display:inline-flex;align-items:center;font-weight:600;transition:.3s}
 .socials a:hover{border-color:var(--accent);color:var(--accent2)}
 .copy{margin-top:30px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.copy a{color:var(--accent2);font-weight:800;text-decoration:none}
+.copy a:hover{text-decoration:underline}
+/* Supabase sync (Admin > Database) */
+.notice-box{border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-radius:16px;padding:20px;margin-bottom:20px}
+.notice-box.warn{border-color:#8a6d1f;background:rgba(255,201,77,.08)}
+.sb-status{display:inline-block;padding:5px 14px;border-radius:999px;font-weight:800;font-size:.85rem;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.sb-status.ok{color:var(--accent2);border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.sb-status.error{color:#ff9c9c;border-color:#6e2a2a;background:rgba(255,80,80,.08)}
+.sb-actions{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
 /* Modal / Admin */
 .overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:none;overflow-y:auto;padding:22px 14px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .overlay.open{display:block;animation:pageOpen .5s ease both}
@@ -621,6 +621,19 @@ footer p{color:var(--muted);margin:6px 0}
 
 <script>
 "use strict";
+/* ============================================================
+   SUPABASE CONNECTION (makes Admin changes visible to ALL visitors)
+   Paste your Supabase Project URL and anon (publishable) key here,
+   then every visitor's browser loads your latest website content
+   from Supabase automatically. Leave empty to run browser-only.
+   The anon key is safe to publish: with the setup SQL it can only
+   READ website content. Saving changes requires signing in with
+   your Supabase owner account in Admin Panel > Database.
+   NEVER paste the service_role / secret key here.
+   You can also enter these in Admin Panel > Database tab.
+   ============================================================ */
+var SUPABASE_URL = "";
+var SUPABASE_ANON_KEY = "";
 /* ============ Default content ============ */
 var DEFAULT_DATA = {
   general:{
@@ -758,11 +771,311 @@ function mergeData(d){
 }
 var saveWarned=false;
 function save(){
-  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); saveWarned=false; return true; }
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); saveWarned=false; scheduleSbSync(); return true; }
   catch(e){
     if(!saveWarned){ saveWarned=true; toast("Storage is full in this browser — remove a large uploaded file or use a media URL instead."); }
     return false;
   }
+}
+
+/* ============ Supabase sync: Admin changes for ALL visitors ============
+   Whole site content (settings, services, portfolio, reviews, blogs,
+   about, CV, AI) is stored as one JSON row id='main' in table site_data.
+   Admin PIN, orders and messages are NEVER synced; they stay local. */
+var SB_CONFIG_KEY = "mohammad-karim-portfolio-supabase";
+var sbStatus = {kind:"idle", msg:"", lastSync:""};
+var sbSyncTimer = null, sbApplying = false, sbPushing = false, sbSyncErrorShown = false;
+function sbCleanUrl(u){
+  u = String(u||"").trim().replace(/\/+$/,"");
+  return u.replace(/\/rest\/v1$/i,"");
+}
+function sbStoredConfig(){
+  try{
+    var raw = localStorage.getItem(SB_CONFIG_KEY);
+    if(raw){ var p = JSON.parse(raw);
+      if(p && p.url && p.key) return {url:sbCleanUrl(p.url), key:String(p.key).trim()}; }
+  }catch(e){}
+  return null;
+}
+function sbConfig(){
+  var stored = sbStoredConfig();
+  if(stored) return {url:stored.url, key:stored.key, source:"saved in this browser"};
+  if(SUPABASE_URL && SUPABASE_ANON_KEY)
+    return {url:sbCleanUrl(SUPABASE_URL), key:String(SUPABASE_ANON_KEY).trim(), source:"built into the website"};
+  return null;
+}
+function sbConfigured(){ return !!sbConfig(); }
+function sbKeyProblem(key){
+  key = String(key||"").trim();
+  if(/^sb_secret_/i.test(key))
+    return "That looks like a secret key. Never use it in a website — paste the anon / publishable key only.";
+  var parts = key.split(".");
+  if(parts.length === 3){
+    try{
+      var payload = JSON.parse(atob(parts[1].replace(/-/g,"+").replace(/_/g,"/")));
+      if(payload && payload.role === "service_role")
+        return "That is a service_role key. Never use it in a website — paste the anon / publishable key only.";
+    }catch(e){}
+  }
+  return "";
+}
+
+/* Owner sign-in (Supabase Auth): anon key can only READ site_data.
+   INSERT/UPDATE policies require an authenticated owner account, so
+   sbPush signs in first. Session tokens live only in this browser. */
+var SB_SESSION_KEY = "mohammad-karim-portfolio-supabase-session";
+function sbStoredSession(){
+  try{
+    var raw = localStorage.getItem(SB_SESSION_KEY);
+    if(raw){ var s = JSON.parse(raw); if(s && s.access_token) return s; }
+  }catch(e){}
+  return null;
+}
+function sbSaveSession(s){
+  try{
+    if(s) localStorage.setItem(SB_SESSION_KEY, JSON.stringify(s));
+    else localStorage.removeItem(SB_SESSION_KEY);
+  }catch(e){}
+}
+function sbSessionEmail(){
+  var s = sbStoredSession();
+  return (s && s.user && s.user.email) ? s.user.email : "";
+}
+function sbAuthRequest(path, body, token){
+  var cfg = sbConfig();
+  if(!cfg) return Promise.reject(new Error("Supabase is not connected yet."));
+  return fetch(cfg.url + "/auth/v1/" + path, {
+      method:"POST",
+      headers:{"apikey":cfg.key, "Authorization":"Bearer " + (token || cfg.key), "Content-Type":"application/json"},
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function(res){
+      return res.text().then(function(text){
+        var json = null;
+        try{ json = text ? JSON.parse(text) : null; }catch(e){}
+        if(!res.ok){
+          var msg = (json && (json.error_description || json.msg || json.message || json.error)) || text || ("HTTP " + res.status);
+          if(/invalid login credentials/i.test(msg))
+            msg = "Wrong email or password. Use the owner account you created in Supabase > Authentication > Users.";
+          throw new Error(msg);
+        }
+        return json;
+      });
+    }, function(){
+      throw new Error("Could not reach Supabase Auth. Check the Project URL and your internet connection.");
+    });
+}
+function sbSignIn(email, password){
+  return sbAuthRequest("token?grant_type=password", {email:email, password:password})
+    .then(function(s){
+      if(!s || !s.access_token) throw new Error("Sign-in failed. Please check your email and password.");
+      sbSaveSession(s);
+      return s;
+    });
+}
+function sbSignOut(){
+  var s = sbStoredSession();
+  sbSaveSession(null);
+  if(s && s.access_token) sbAuthRequest("logout", null, s.access_token).catch(function(){});
+}
+function sbEnsureSession(){
+  var s = sbStoredSession();
+  if(!s) return Promise.resolve(null);
+  var exp = s.expires_at ? s.expires_at * 1000 : 0;
+  if(exp && exp > Date.now() + 30000) return Promise.resolve(s);
+  if(!s.refresh_token){ sbSaveSession(null); return Promise.resolve(null); }
+  return sbAuthRequest("token?grant_type=refresh_token", {refresh_token:s.refresh_token})
+    .then(function(ns){
+      if(!ns || !ns.access_token){ sbSaveSession(null); return null; }
+      sbSaveSession(ns);
+      return ns;
+    }).catch(function(){ sbSaveSession(null); return null; });
+}
+function sbPayload(){
+  var data = clone(state);
+  if(data.general){ delete data.general.pin; delete data.general.pinHash; }
+  data.orders = []; data.messages = [];
+  var localOnly = {count:0};
+  (function walk(o){
+    if(!o || typeof o !== "object") return;
+    for(var k in o){
+      if(typeof o[k] === "string" && o[k].indexOf("idb:") === 0){ o[k] = ""; localOnly.count++; }
+      else walk(o[k]);
+    }
+  })(data);
+  return {data:data, localOnlyMedia:localOnly.count};
+}
+function sbRequest(path, options){
+  var cfg = sbConfig();
+  if(!cfg) return Promise.reject(new Error("Supabase is not connected yet."));
+  options = options || {};
+  var headers = {"apikey":cfg.key, "Authorization":"Bearer "+(options.authToken || cfg.key), "Content-Type":"application/json"};
+  if(options.headers) for(var h in options.headers) headers[h] = options.headers[h];
+  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
+  return fetch(cfg.url + "/rest/v1/" + path, {
+      method: options.method || "GET", headers: headers, body: options.body,
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(res){
+      if(timer) clearTimeout(timer);
+      return res.text().then(function(text){
+        var json = null;
+        try{ json = text ? JSON.parse(text) : null; }catch(e){}
+        if(!res.ok){
+          var msg = (json && (json.message || json.hint || json.details)) || text || ("HTTP " + res.status);
+          if(res.status === 404 || /PGRST205|Could not find the table/i.test(msg))
+            msg = "Table 'site_data' not found. Run the setup SQL in Supabase > SQL Editor first.";
+          else if(res.status === 401 || res.status === 403)
+            msg = "Access denied (" + res.status + "). Check the anon key, and that the RLS policies from the setup SQL were created. " + msg;
+          throw new Error(msg);
+        }
+        return json;
+      });
+    }, function(err){
+      if(timer) clearTimeout(timer);
+      throw new Error(err && err.name === "AbortError"
+        ? "Connection timed out. Check the Project URL and your internet connection."
+        : "Could not reach Supabase. Check the Project URL and your internet connection.");
+    });
+}
+function sbSetStatus(kind, msg){
+  sbStatus.kind = kind; sbStatus.msg = msg || "";
+  if(kind === "ok") sbStatus.lastSync = new Date().toLocaleString();
+}
+function sbRefreshDbTab(){
+  if(adminUnlocked && adminTab === "database" && $("adminOverlay").classList.contains("open"))
+    refreshAdminContent();
+}
+function sbPush(){
+  if(!sbConfigured()) return Promise.resolve(false);
+  if(sbPushing) return Promise.resolve(false);
+  sbPushing = true;
+  var p = sbPayload();
+  return sbEnsureSession().then(function(session){
+    if(!session){
+      sbPushing = false;
+      var err = new Error("Sign in with your Supabase owner account first (Admin > Database > Owner Sign-In), then save again. Visitors can only read your content — only your signed-in account can change it.");
+      sbSetStatus("error", err.message);
+      sbRefreshDbTab();
+      throw err;
+    }
+    return sbRequest("site_data?on_conflict=id", {
+      method:"POST",
+      authToken: session.access_token,
+      headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+      body: JSON.stringify([{id:"main", data:p.data, updated_at:new Date().toISOString()}])
+    });
+  }).then(function(){
+      sbPushing = false;
+      sbSetStatus("ok", "Connected — website data is synced to Supabase. Every visitor now sees this content." +
+        (p.localOnlyMedia ? " Note: " + p.localOnlyMedia + " directly-uploaded video(s) stay in this browser only — use a video/YouTube URL for visitors." : ""));
+      sbRefreshDbTab();
+      return true;
+    }).catch(function(err){
+      sbPushing = false;
+      sbSetStatus("error", "Sync failed: " + err.message);
+      sbRefreshDbTab();
+      throw err;
+    });
+}
+function sbApplyRemote(remote){
+  var localState = state;
+  var localPin = state.general.pin, localHash = state.general.pinHash;
+  var localOrders = state.orders, localMessages = state.messages;
+  var merged = mergeData(remote);
+  delete merged.general.pin; delete merged.general.pinHash;
+  if(localHash) merged.general.pinHash = localHash;
+  else if(localPin) merged.general.pin = localPin;
+  merged.orders = Array.isArray(localOrders) ? localOrders : [];
+  merged.messages = Array.isArray(localMessages) ? localMessages : [];
+  /* Keep browser-only uploaded videos that Supabase cannot hold. */
+  (function walk(local, rem){
+    if(!local || !rem || typeof local !== "object" || typeof rem !== "object") return;
+    for(var k in local){
+      if(typeof local[k] === "string" && local[k].indexOf("idb:") === 0 && !rem[k]){
+        rem[k] = local[k];
+        if(local[k + "Meta"]) rem[k + "Meta"] = local[k + "Meta"];
+      } else walk(local[k], rem[k]);
+    }
+  })(localState, merged);
+  sbApplying = true;
+  state = merged; aiMsgs = null; save();
+  sbApplying = false;
+  renderAll(); hydrateUploadedMedia();
+}
+function sbPull(manual){
+  return sbRequest("site_data?id=eq.main&select=data,updated_at")
+    .then(function(rows){
+      if(!rows || !rows.length || !rows[0].data || !rows[0].data.general){
+        sbSetStatus("ok", "Connected to Supabase, but no website data is saved there yet. Press Save to Supabase to publish the current content for all visitors.");
+        sbRefreshDbTab();
+        if(manual) toast("Connected ✓ — no data in Supabase yet. Press Save to Supabase.");
+        return false;
+      }
+      if(!manual && adminUnlocked){
+        sbSetStatus("ok", "Connected — website data is available in Supabase. Use Load from Supabase to apply it (your current edits were kept).");
+        sbRefreshDbTab();
+        return false;
+      }
+      sbApplyRemote(rows[0].data);
+      sbSetStatus("ok", "Connected — showing the latest website data from Supabase" +
+        (rows[0].updated_at ? " (updated " + new Date(rows[0].updated_at).toLocaleString() + ")" : "") + ".");
+      sbRefreshDbTab();
+      if(manual){ refreshAdminContent(); toast("Loaded from Supabase ✓ — all visitors see this content"); }
+      return true;
+    }).catch(function(err){
+      sbSetStatus("error", "Could not load from Supabase: " + err.message);
+      sbRefreshDbTab();
+      if(manual) toast("Load failed: " + err.message);
+      throw err;
+    });
+}
+function sbTest(){
+  sbSetStatus("testing", "Testing connection…");
+  sbRefreshDbTab();
+  return sbRequest("site_data?id=eq.main&select=id,updated_at")
+    .then(function(rows){
+      if(rows && rows.length){
+        sbSetStatus("ok", "Connection successful ✓ Website data found in Supabase" +
+          (rows[0].updated_at ? " (last updated " + new Date(rows[0].updated_at).toLocaleString() + ")" : "") +
+          ". Every visitor loads this content.");
+        toast("Supabase connection successful ✓");
+      }else{
+        sbSetStatus("ok", "Connection successful ✓ The site_data table is ready, but no website data is saved yet — press Save to Supabase to publish the current content.");
+        toast("Connected ✓ — now press Save to Supabase");
+      }
+      sbRefreshDbTab();
+      return true;
+    }).catch(function(err){
+      sbSetStatus("error", "Connection failed: " + err.message);
+      sbRefreshDbTab();
+      toast("Connection failed: " + err.message);
+      return false;
+    });
+}
+function scheduleSbSync(){
+  if(sbApplying || !adminUnlocked || !sbConfigured() || !sbStoredSession()) return;
+  clearTimeout(sbSyncTimer);
+  sbSyncTimer = setTimeout(function(){
+    sbPush().then(function(){ sbSyncErrorShown = false; })
+      .catch(function(err){
+        if(!sbSyncErrorShown){
+          sbSyncErrorShown = true;
+          toast("Saved in this browser, but Supabase sync failed: " + err.message);
+        }
+      });
+  }, 3500);
+}
+function sbSaveConfigFromFields(){
+  var urlEl = $("sbUrlInput"), keyEl = $("sbKeyInput");
+  if(!urlEl || !keyEl) return sbConfigured();
+  var url = sbCleanUrl(urlEl.value), key = String(keyEl.value || "").trim();
+  if(!url && !key) return sbConfigured();
+  if(!/^https:\/\//i.test(url)){ toast("Please paste a valid Supabase Project URL starting with https://"); return false; }
+  if(!key){ toast("Please paste the anon (publishable) key."); return false; }
+  var problem = sbKeyProblem(key);
+  if(problem){ toast(problem); return false; }
+  try{ localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({url:url, key:key})); }catch(e){}
+  return true;
 }
 
 /* ============ Helpers ============ */
@@ -863,11 +1176,11 @@ function youtubeId(url){
 function mediaHTML(url, alt, phTitle, phSub, meta){
   url = safeUrl(url);
   var yt = youtubeId(url);
-  if(yt) return '<iframe src="https://www.youtube.com/embed/'+yt+'?autoplay=1&mute=1&loop=1&playlist='+yt+'&controls=0&playsinline=1&rel=0&modestbranding=1" title="'+esc(alt)+'" allow="autoplay; encrypted-media" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>';
+  if(yt) return '<iframe src="https://www.youtube.com/embed/'+yt+'" title="'+esc(alt)+'" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
   if(url){
     var src = resolveMedia(url);
     if(!src) return '<div class="media-ph"><div><b>'+esc(phTitle)+'</b><span>Loading uploaded media…</span></div></div>';
-    if(isVideoValue(url,meta)) return '<video src="'+esc(src)+'" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>';
+    if(isVideoValue(url,meta)) return '<video src="'+esc(src)+'" controls playsinline preload="metadata"></video>';
     return '<img src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy" onerror="this.parentNode.innerHTML=\'<div class=&quot;media-ph&quot;><div><b>'+esc(phTitle)+'</b><span>Image could not load</span></div></div>\'">';
   }
   return '<div class="media-ph"><div><b>'+esc(phTitle)+'</b><span>'+esc(phSub)+'</span></div></div>';
@@ -876,14 +1189,8 @@ function mediaTag(url, alt, meta, cls, autoplay){
   url=safeUrl(url); if(!url) return "";
   var src=resolveMedia(url); if(!src) return "";
   if(isVideoValue(url,meta))
-    return '<video '+(cls?'class="'+cls+'" ':"")+'src="'+esc(src)+'" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>';
+    return '<video '+(cls?'class="'+cls+'" ':"")+'src="'+esc(src)+'" '+(autoplay?"autoplay muted loop ":"")+'controls playsinline preload="metadata"></video>';
   return '<img '+(cls?'class="'+cls+'" ':"")+'src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy">';
-}
-function playAllVideos(){
-  document.querySelectorAll('video').forEach(function(v){
-    v.muted=true; v.loop=true; v.playsInline=true; v.removeAttribute('controls');
-    var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){});
-  });
 }
 function stars(n){
   n = Math.max(0, Math.min(5, parseInt(n,10)||0));
@@ -943,11 +1250,11 @@ function renderAll(){
   $("brandName").textContent = g.name;
   $("brandRole").textContent = g.role;
   renderHero(); renderServices(); renderServicesPage(); renderHomePortfolio(); renderCV(); renderPortfolio(); renderReviews(); renderAbout(); renderBlogs(); renderContact(); renderFooter(); renderAI(); populateOrderServices();
-  observeReveals(); playAllVideos();
+  observeReveals();
 }
 function renderHero(){
   var g=state.general, media=safeUrl(g.heroMedia), yt=youtubeId(media), mediaInner;
-  if(yt) mediaInner='<iframe src="https://www.youtube.com/embed/'+yt+'?autoplay=1&mute=1&loop=1&playlist='+yt+'&controls=0&playsinline=1&rel=0&modestbranding=1" title="'+esc(g.name)+' intro video" allow="autoplay; encrypted-media" tabindex="-1" aria-hidden="true"></iframe>';
+  if(yt) mediaInner='<iframe src="https://www.youtube.com/embed/'+yt+'" title="'+esc(g.name)+' intro video" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
   else if(media && resolveMedia(media)) mediaInner=mediaTag(media,g.name,g.heroMediaMeta,"",true);
   else if(media) mediaInner=mkPlaceholder();
   else mediaInner=mkPlaceholder();
@@ -1155,10 +1462,7 @@ function categoryService(cat){
   return map[cat]||"Web Development Service";
 }
 function filterButtons(active,attr){
-  var cats=PORTFOLIO_CATS.filter(function(c){
-    return c==="All" || state.portfolio.some(function(pr){return pr.category===c;});
-  });
-  return cats.map(function(c){
+  return PORTFOLIO_CATS.map(function(c){
     return '<button '+attr+'="'+c+'" class="'+(active===c?"active":"")+'">'+c+'</button>';
   }).join("");
 }
@@ -1273,7 +1577,8 @@ function renderFooter(){
       '<div><h3>Contact</h3><p>Email: '+esc(g.email)+'</p>'+(g.email2?'<p>Email: '+esc(g.email2)+'</p>':"")+'<p>Phone / WhatsApp: '+esc(g.phone)+'</p><p>'+esc(g.location)+'</p>'+(g.website?'<p><a href="'+esc(safeUrl(g.website))+'" target="_blank" rel="noopener">'+esc(g.website)+'</a></p>':"")+
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn small" data-nav="order">Order Now</button><button class="btn small ghost" data-nav="contact">Contact Me</button></div></div>'+
     '</div>'+
-    '<div class="copy">© '+new Date().getFullYear()+' '+esc(g.name)+'. All rights reserved. Website Development · App Development · Video Editing · SEO</div>';
+    '<div class="copy">© '+new Date().getFullYear()+' '+esc(g.name)+'. All rights reserved. Website Development · App Development · Video Editing · SEO'+
+    '<br>Developed by <a href="https://mohammad-korim.vercel.app/" target="_blank" rel="noopener">Mohammad Korim</a></div>';
 }
 
 /* ============ AI Agent widget ============ */
@@ -1580,7 +1885,7 @@ function itemCard(list,i,title,inner){
     '<button class="btn small danger" data-del="'+list+':'+i+'">Delete</button></div>'+inner+'</div>';
 }
 function addBtn(list,label){ return '<button class="btn small" data-add="'+list+'">+ '+esc(label)+'</button>'; }
-var UPLOAD_NOTE="Direct uploads are saved in this browser only. For all visitors to see this media, paste a URL instead, or connect Supabase storage later.";
+var UPLOAD_NOTE="Uploaded photos are compressed and saved with your website data — with Supabase connected (Admin > Database) they sync to all visitors; image URLs keep sync lighter and faster. Uploaded videos stay in this browser only — for all visitors, paste a video or YouTube URL.";
 function mediaField(label,target,value,meta,ph,imageOnly){
   value=String(value||"");
   var uploaded=isUploadValue(value);
@@ -1722,62 +2027,57 @@ function cleanupBlobsIn(obj){
 
 
 var SUPABASE_SQL = [
-"-- Mohammad Korim Portfolio — Supabase database tables",
-"-- Paste this whole script into Supabase → SQL Editor → Run.",
-"create extension if not exists pgcrypto;",
+"-- Mohammad Korim Portfolio — Supabase setup (run this once)",
+"-- Supabase Dashboard > SQL Editor > paste this whole script > Run.",
+"-- It creates ONE table, site_data, where the whole website content",
+"-- (settings, services, portfolio, reviews, blogs, about, CV) is stored",
+"-- as JSON in a single row with id = 'main'.",
+"-- Admin PIN, orders and messages are never stored here.",
 "",
-"create table if not exists settings (",
-"  id uuid primary key default gen_random_uuid(),",
-"  key text unique not null,",
-"  value text,",
-"  created_at timestamptz default now()",
+"create table if not exists public.site_data (",
+"  id text primary key,",
+"  data jsonb not null default '{}'::jsonb,",
+"  updated_at timestamptz not null default now()",
 ");",
 "",
-"create table if not exists services (",
-"  id uuid primary key default gen_random_uuid(),",
-"  icon text, title text not null, description text,",
-"  media_url text, price text, features text,",
-"  sort_order int default 0,",
-"  created_at timestamptz default now()",
-");",
+"alter table public.site_data enable row level security;",
 "",
-"create table if not exists portfolio (",
-"  id uuid primary key default gen_random_uuid(),",
-"  title text not null,",
-"  category text check (category in ('Video Editing','Website','Apps','SEO')),",
-"  description text, media_url text, link text,",
-"  created_at timestamptz default now()",
-");",
+"-- Every visitor can READ the website content:",
+"drop policy if exists \"Public can read site data\" on public.site_data;",
+"create policy \"Public can read site data\"",
+"  on public.site_data for select",
+"  to anon, authenticated",
+"  using (true);",
 "",
-"create table if not exists reviews (",
-"  id uuid primary key default gen_random_uuid(),",
-"  name text not null, role text, rating int default 5, review_text text, avatar_url text,",
-"  created_at timestamptz default now()",
-");",
+"-- ONLY your signed-in owner account can SAVE website content.",
+"-- The public anon key can read, but can never change anything,",
+"-- even though the anon key is visible in the website file.",
+"-- Before saving from the Admin Panel, create your owner account:",
+"-- Supabase Dashboard > Authentication > Users > Add user",
+"-- (your email + a strong password, Auto Confirm ON).",
+"-- Also turn OFF public sign-ups: Authentication > Sign In / Providers",
+"-- > Email > disable 'Allow new users to sign up', so nobody else",
+"-- can create an account.",
+"drop policy if exists \"Owner can insert site data\" on public.site_data;",
+"create policy \"Owner can insert site data\"",
+"  on public.site_data for insert",
+"  to authenticated",
+"  with check (true);",
 "",
-"create table if not exists blogs (",
-"  id uuid primary key default gen_random_uuid(),",
-"  title text not null, category text, cover_url text,",
-"  excerpt text, content text, published_date text,",
-"  created_at timestamptz default now()",
-");",
+"drop policy if exists \"Owner can update site data\" on public.site_data;",
+"create policy \"Owner can update site data\"",
+"  on public.site_data for update",
+"  to authenticated",
+"  using (true)",
+"  with check (true);",
 "",
-"create table if not exists orders (",
-"  id uuid primary key default gen_random_uuid(),",
-"  name text not null, phone text not null, email text,",
-"  service text not null, budget text, deadline date,",
-"  details text,",
-"  status text default 'New' check (status in ('New','Confirmed','In Progress','Done')),",
-"  created_at timestamptz default now()",
-");",
+"-- Note: no delete policy is created, so website data cannot be",
+"-- deleted through the public API.",
 "",
-"create table if not exists messages (",
-"  id uuid primary key default gen_random_uuid(),",
-"  name text not null, contact text not null,",
-"  subject text, message text not null,",
-"  status text default 'New',",
-"  created_at timestamptz default now()",
-");"
+"-- After running this: Admin Panel > Database > paste your Project URL",
+"-- and anon (publishable) key > Save Connection > Test Connection >",
+"-- sign in with your owner account > Save to Supabase.",
+"-- NEVER use the service_role / secret key in the website."
 ].join("\n");
 function trunc(v,n){ v=String(v==null?"":v); return v.length>(n||60) ? v.slice(0,n||60)+"…" : v; }
 function dbTable(title,headers,rows){
@@ -1789,13 +2089,58 @@ function dbTable(title,headers,rows){
 }
 function databaseContent(){
   var g=state.general;
+  var cfg=sbConfig();
+  var prevUrlEl=document.getElementById("sbUrlInput"), prevKeyEl=document.getElementById("sbKeyInput");
+  var urlVal=prevUrlEl?prevUrlEl.value:(cfg?cfg.url:"");
+  var keyVal=prevKeyEl?prevKeyEl.value:(cfg?cfg.key:"");
+  var payload=sbPayload(), bytes=0;
+  try{ bytes=JSON.stringify(payload.data).length; }catch(e){}
+  var h='<h4>Database &amp; Supabase Sync</h4>';
+  if(!cfg){
+    h+='<div class="notice-box warn"><b>⚠ Your changes currently save only in this browser</b>'+
+      '<p style="color:var(--muted);margin:8px 0 0">That is why Admin Panel changes show in your browser but not in other browsers or for visitors. Connect Supabase (free) below and every change will be saved online and shown to everyone, on every browser and phone.</p></div>';
+  }else{
+    h+='<div class="notice-box"><b>✓ Supabase connected</b> <span style="color:var(--muted)">('+esc(cfg.source)+' · '+esc(cfg.url)+')</span>'+
+      '<p style="color:var(--muted);margin:8px 0 0">Pressing <b style="color:var(--text)">Save Changes</b> now saves in this browser <b style="color:var(--text)">and</b> syncs to Supabase, so all visitors see your updates.'+
+      (cfg.source==="saved in this browser"?' This connection is saved in this browser only — for visitors on other browsers to load your Supabase content automatically, the same Project URL and anon key also need to be placed in the <b style="color:var(--text)">SUPABASE_URL</b> and <b style="color:var(--text)">SUPABASE_ANON_KEY</b> lines at the top of index.html. Send them to your developer and they will be baked into the file.':"")+
+      '</p></div>';
+  }
+  h+='<div class="item-card"><div class="item-head"><b>Supabase Connection</b>'+
+    '<span class="sb-status '+esc(sbStatus.kind)+'">'+(cfg?(sbStatus.kind==="error"?"Sync error":sbStatus.kind==="testing"?"Testing…":"Connected"):"Not connected")+'</span></div>';
+  if(sbStatus.msg) h+='<p style="color:var(--muted);margin-top:0">'+esc(sbStatus.msg)+
+    (sbStatus.lastSync&&sbStatus.kind==="ok"?'<br>Last sync: '+esc(sbStatus.lastSync):"")+'</p>';
+  h+='<ol class="steps" style="margin-bottom:20px">'+
+    '<li><b>Create a free Supabase project</b>Go to supabase.com, sign in, and create a new project.</li>'+
+    '<li><b>Run the setup SQL below</b>In Supabase, open SQL Editor, paste the SQL from this page, and press Run. This creates the site_data table.</li>'+
+    '<li><b>Paste your Project URL and anon key</b>In Supabase, open Project Settings → API. Copy the Project URL and the anon / publishable key, paste them below, then press Save Connection → Test Connection.</li>'+
+    '<li><b>Create your owner account and sign in to save</b>In Supabase, open Authentication → Users → Add user (your email + a strong password, Auto Confirm ON), and turn OFF public sign-ups under Authentication settings. Then sign in below and press Save to Supabase. Visitors can only read your content — only your signed-in account can change it.</li></ol>';
+  h+='<div class="field"><label>Supabase Project URL</label><input id="sbUrlInput" type="url" value="'+esc(urlVal)+'" placeholder="https://your-project.supabase.co" autocomplete="off"></div>';
+  h+='<div class="field"><label>Anon (Publishable) Key</label><input id="sbKeyInput" type="text" value="'+esc(keyVal)+'" placeholder="Paste the anon / publishable key" autocomplete="off">'+
+     '<small>⚠ Use only the <b>anon / publishable</b> key. Never paste the service_role / secret key into a website — it gives full access to your database.</small></div>';
+  h+='<div class="sb-actions"><button class="btn small" id="sbSaveConfigBtn">Save Connection</button>'+
+     '<button class="btn small ghost" id="sbTestBtn">Test Connection</button>'+
+     '<button class="btn small" id="sbPushBtn">⬆ Save to Supabase</button>'+
+     '<button class="btn small ghost" id="sbPullBtn">⬇ Load from Supabase</button>'+
+     (sbStoredConfig()?'<button class="btn small danger" id="sbClearConfigBtn">Remove Saved Connection</button>':"")+'</div>';
+  var sbEmail=sbSessionEmail();
+  h+='<div class="field" style="margin-top:18px"><label>Owner Sign-In (required to save changes)</label>'+
+     (sbEmail
+       ? '<p style="color:var(--muted);margin:0 0 10px">✓ Signed in as <b style="color:var(--text)">'+esc(sbEmail)+'</b>. Save Changes will sync to Supabase. Sign out on shared computers.</p>'+
+         '<button class="btn small ghost" id="sbSignOutBtn">Sign Out</button>'
+       : '<p style="color:var(--muted);margin:0 0 10px">Sign in with the owner account you created in Supabase → Authentication → Users. Your password is never stored in this website.</p>'+
+         '<div class="frow"><div class="field"><label>Owner Email</label><input id="sbEmailInput" type="email" value="" placeholder="you@example.com" autocomplete="username"></div>'+
+         '<div class="field"><label>Owner Password</label><input id="sbPasswordInput" type="password" value="" placeholder="Your Supabase account password" autocomplete="current-password"></div></div>'+
+         '<button class="btn small" id="sbSignInBtn">Sign In to Save Changes</button>')+
+     '</div>';
+  h+='<p style="color:var(--muted);margin:0">Current website data size: <b style="color:var(--text)">'+esc(fmtSize(bytes)||"0 B")+'</b>. '+
+     (bytes>1500000?'⚠ This is large — mostly directly-uploaded photos saved inside the data. Sync still works but may be slow; using image URLs keeps it light. ':"")+
+     (payload.localOnlyMedia?'⚠ '+payload.localOnlyMedia+' directly-uploaded video(s) stay in this browser only and do not sync — paste a video or YouTube URL so visitors can watch them. ':"")+
+     'Your Admin PIN, orders and messages are never sent to Supabase; they stay in this browser.</p></div>';
   var settingsRows=Object.keys(g).map(function(k){ var v=g[k]; return [k, (k==="pin"||k==="pinHash") ? "••••" : (v && typeof v==="object" ? JSON.stringify(v) : v)]; });
   var counts=[["settings",settingsRows.length],["services",state.services.length],["portfolio",state.portfolio.length],
     ["reviews",state.reviews.length],["blogs",state.blogs.length],["orders",state.orders.length],["messages",state.messages.length]];
-  var h='<h4>Database</h4><p class="hint">In this single index.html file, all data is stored in the browser database (localStorage) on this device. '+
-    'Directly uploaded photos are compressed and saved in this browser; uploaded videos are saved in this browser (IndexedDB). '+
-    'For all visitors to see media, use a media URL or connect Supabase storage later. '+
-    'Use the Supabase SQL below to create the same tables in a real online database for live use.</p>';
+  h+='<h4 style="margin-top:8px">Website Data Overview</h4><p class="hint">Everything below is your website content. '+
+    (cfg?'It syncs to the Supabase site_data table (row id = main) so every visitor loads it.':'Right now it is stored in this browser database (localStorage) only — connect Supabase above to share it with all visitors.')+'</p>';
   h+='<div class="db-counts">'+counts.map(function(c){return '<div class="db-count"><b>'+c[1]+'</b><span>'+c[0]+'</span></div>';}).join("")+'</div>';
   h+=dbTable("settings",["Key","Value"],settingsRows);
   h+=dbTable("services",["Title","Price","Media URL"],state.services.map(function(x){return [x.title,x.price||"Contact for price",x.media||"—"];}));
@@ -1804,8 +2149,8 @@ function databaseContent(){
   h+=dbTable("blogs",["Title","Category","Date"],state.blogs.map(function(x){return [x.title,x.category,x.date||"—"];}));
   h+=dbTable("orders",["Date","Name","Service","Status"],state.orders.map(function(x){return [x.date,x.name,x.service,x.status];}));
   h+=dbTable("messages",["Date","Name","Subject"],state.messages.map(function(x){return [x.date,x.name,x.subject||"—"];}));
-  h+='<h4 style="margin-top:32px">Supabase SQL — Create Database Tables</h4>'+
-    '<p class="hint">Copy this SQL and run it in Supabase → SQL Editor to create the settings, services, portfolio, reviews, blogs, orders and messages tables online.</p>'+
+  h+='<h4 style="margin-top:32px">Supabase Setup SQL — Run This Once</h4>'+
+    '<p class="hint">Copy this SQL and run it in Supabase → SQL Editor. It creates the site_data table where your whole website content is stored. Everyone can read it (so every visitor loads your content), but only your signed-in Supabase owner account can save changes — the public anon key can never overwrite your website.</p>'+
     '<pre class="sql-box" id="sqlBox">'+esc(SUPABASE_SQL)+'</pre>'+
     '<div style="display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 26px"><button class="btn small" id="copySqlBtn">📋 Copy SQL</button></div>';
   h+='<div class="item-card"><div class="item-head"><b>Backup</b></div>'+
@@ -1918,7 +2263,7 @@ function adminContent(){
     area("Tools & Skills (comma separated)","about.tools",a.tools,3,"Example: HTML, CSS, JavaScript, Premiere Pro, SEO");
   }
   if(adminTab==="orders"){
-    var oh='<h4>Orders</h4><p class="hint">Orders submitted from the Order page, saved in this browser database. Change the status as you work on each order.</p>';
+    var oh='<h4>Orders</h4><p class="hint">Orders submitted from the Order page, saved in this browser database (orders are not synced to Supabase — the WhatsApp/Email button on the Order page makes sure you receive each order instantly). Change the status as you work on each order.</p>';
     if(!state.orders.length) return oh+'<div class="empty">No orders yet. New orders from the Order page will appear here.</div>';
     oh+=state.orders.map(function(o,i){
       var opts=["New","Confirmed","In Progress","Done"].map(function(st){return '<option'+(o.status===st?" selected":"")+'>'+st+'</option>';}).join("");
@@ -1932,7 +2277,7 @@ function adminContent(){
     return oh;
   }
   if(adminTab==="messages"){
-    var mh='<h4>Messages</h4><p class="hint">Messages submitted from the Contact form, saved in this browser database.</p>';
+    var mh='<h4>Messages</h4><p class="hint">Messages submitted from the Contact form, saved in this browser database (messages are not synced to Supabase).</p>';
     if(!state.messages.length) return mh+'<div class="empty">No messages yet. New contact messages will appear here.</div>';
     mh+=state.messages.map(function(m,i){
       return '<div class="item-card"><div class="item-head"><b>'+esc(m.subject||"Message")+' — '+esc(m.name)+'</b>'+
@@ -1960,7 +2305,9 @@ function renderAdmin(){
     '<div class="admin-shell"><div class="admin-head"><div><h3>⚙ Admin Panel</h3><p>Control every page — edit, then press Save Changes.</p></div>'+
     '<button class="icon-btn" id="closeAdmin" aria-label="Close admin panel">✕</button></div>'+
     '<div class="admin-savebar"><button class="save-btn" id="saveBtn">💾 Save Changes</button>'+
-    '<p>Press Save Changes after editing. Your content is saved in this browser database and shown on the website instantly.</p></div>'+
+    '<p>'+(sbConfigured()
+      ? 'Press Save Changes after editing. Your content is saved in this browser <b>and synced to Supabase</b>, so every visitor sees it.'
+      : 'Press Save Changes after editing. Your content is saved in this browser only — connect Supabase in the Database tab so every visitor sees your changes.')+'</p></div>'+
     '<div class="admin-body"><div class="admin-tabs">'+
       ADMIN_TABS.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(adminTab===t[0]?"active":"")+'">'+t[1]+'</button>';}).join("")+
     '</div><div class="admin-content" id="adminContent">'+adminContent()+'</div></div></div>';
@@ -2051,7 +2398,76 @@ $("adminRoot").addEventListener("click",function(e){
   if(mediaRemove){ setMediaTarget(mediaRemove.getAttribute("data-media-remove"),"",null); save(); renderAll(); refreshAdminContent(); toast("Media removed"); return; }
   var del=e.target.closest("[data-del]");
   if(del){ var parts=del.getAttribute("data-del").split(":"); var removed=getList(parts[0]).splice(parseInt(parts[1],10),1); cleanupBlobsIn(removed); save(); renderAll(); refreshAdminContent(); toast("Deleted"); return; }
-  if(e.target.closest("#saveBtn")){ if(save()){ renderAll(); refreshAdminContent(); toast("Saved successfully ✓"); } return; }
+  if(e.target.closest("#saveBtn")){
+    if(!save()) return;
+    renderAll();
+    if(sbConfigured()){
+      clearTimeout(sbSyncTimer);
+      toast("Saving to Supabase…");
+      sbPush().then(function(){ refreshAdminContent(); toast("Saved ✓ (synced to Supabase — all visitors can see it)"); })
+        .catch(function(err){ refreshAdminContent(); toast("Saved in this browser, but Supabase sync failed: "+err.message); });
+    }else{
+      refreshAdminContent();
+      toast("Saved successfully ✓ (this browser only — connect Supabase in Database tab for all visitors)");
+    }
+    return;
+  }
+  if(e.target.closest("#sbSaveConfigBtn")){
+    if(sbSaveConfigFromFields()){
+      sbSetStatus("idle","Connection saved in this browser. Testing it now…");
+      refreshAdminContent(); toast("Supabase connection saved ✓");
+      sbTest();
+    }
+    return;
+  }
+  if(e.target.closest("#sbTestBtn")){
+    if(sbSaveConfigFromFields() && sbConfigured()) sbTest();
+    else if(!sbConfigured()) toast("Paste your Project URL and anon key first.");
+    return;
+  }
+  if(e.target.closest("#sbPushBtn")){
+    if(!sbSaveConfigFromFields()) return;
+    if(!sbConfigured()){ toast("Paste your Project URL and anon key first."); return; }
+    clearTimeout(sbSyncTimer);
+    toast("Saving to Supabase…");
+    sbPush().then(function(){ refreshAdminContent(); toast("Saved to Supabase ✓ — all visitors can see your content"); })
+      .catch(function(err){ refreshAdminContent(); toast("Save to Supabase failed: "+err.message); });
+    return;
+  }
+  if(e.target.closest("#sbPullBtn")){
+    if(!sbSaveConfigFromFields()) return;
+    if(!sbConfigured()){ toast("Paste your Project URL and anon key first."); return; }
+    toast("Loading from Supabase…");
+    sbPull(true).catch(function(){});
+    return;
+  }
+  if(e.target.closest("#sbSignInBtn")){
+    if(!sbSaveConfigFromFields()) return;
+    if(!sbConfigured()){ toast("Paste your Project URL and anon key first."); return; }
+    var sbEmailVal=($("sbEmailInput")||{}).value||"", sbPassVal=($("sbPasswordInput")||{}).value||"";
+    if(!sbEmailVal.trim() || !sbPassVal){ toast("Enter your Supabase owner email and password."); return; }
+    toast("Signing in…");
+    sbSignIn(sbEmailVal.trim(), sbPassVal).then(function(){
+      sbSetStatus("ok","Signed in as "+sbSessionEmail()+". Press Save to Supabase to publish your content for all visitors.");
+      refreshAdminContent(); toast("Signed in ✓ — now press Save to Supabase");
+    }).catch(function(err){
+      sbSetStatus("error","Sign-in failed: "+err.message);
+      refreshAdminContent(); toast("Sign-in failed: "+err.message);
+    });
+    return;
+  }
+  if(e.target.closest("#sbSignOutBtn")){
+    sbSignOut();
+    sbSetStatus("idle","Signed out. Visitors can still read your content; sign in again to save changes.");
+    refreshAdminContent(); toast("Signed out of Supabase");
+    return;
+  }
+  if(e.target.closest("#sbClearConfigBtn")){
+    try{ localStorage.removeItem(SB_CONFIG_KEY); }catch(err){}
+    sbSetStatus("idle", sbConfigured() ? "Saved connection removed. The built-in website connection is still active." : "Connection removed. Changes now save in this browser only.");
+    refreshAdminContent(); toast("Saved Supabase connection removed");
+    return;
+  }
   if(e.target.closest("#copySqlBtn")){ copySql(); return; }
   var delOrder=e.target.closest("[data-del-order]");
   if(delOrder){ state.orders.splice(parseInt(delOrder.getAttribute("data-del-order"),10),1); save(); refreshAdminContent(); toast("Order deleted"); return; }
@@ -2109,6 +2525,10 @@ hydrateUploadedMedia();
 var startHash=(location.hash||"").replace("#","");
 goPage(["home","services","portfolio","review","about","blogs","order","contact"].indexOf(startHash)>=0 ? startHash : "home");
 if(startHash==="admin") openAdminPanel();
+/* If Supabase is connected, every visitor loads the latest synced
+   website content. On any failure the local/default content stays,
+   with no error shown to visitors. */
+if(sbConfigured()) sbPull(false).catch(function(){});
 </script>
 </body>
 </html>
