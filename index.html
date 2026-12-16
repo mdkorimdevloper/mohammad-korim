@@ -417,6 +417,13 @@ footer p{color:var(--muted);margin:6px 0}
   .cv-skills-section{border-color:#ddd}
   .reveal{opacity:1;transform:none;filter:none}
 }
+
+/* Boot loader: synced content first, no old-default flash */
+.boot-loader{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;background:#070512;color:#fff}
+.boot-ring{width:74px;height:74px;border-radius:50%;background:conic-gradient(from 0deg,transparent 8%,#a855f7 55%,#7cc4ff 78%,transparent 96%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));animation:bootSpin .85s linear infinite}
+@keyframes bootSpin{to{transform:rotate(360deg)}}
+.boot-loader p{font-size:24px;font-weight:800}
+.boot-loader small{opacity:.65;letter-spacing:2.4px;text-transform:uppercase;font-size:11px}
 </style>
 </head>
 <body>
@@ -722,7 +729,8 @@ var PORTFOLIO_CATS = ["All","Video Editing","Website","Apps","SEO"];
 var aiOpen = false, aiMsgs = null;
 
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
-function loadState(){ return clone(DEFAULT_DATA); }
+var mkHasCache=false;
+function loadState(){ try{ var c=JSON.parse(localStorage.getItem("mk-site-cache-v1")); if(c&&c.general){ mkHasCache=true; return mergeData(c); } }catch(e){} return clone(DEFAULT_DATA); }
 function mergeData(d){
   /* Old placeholder/sample exports: keep orders/messages/PIN/colours, use real content. */
   if(d && d.general && d.general.name==="Mohammad Karim" &&
@@ -949,6 +957,7 @@ function sbApplyRemote(remote){
       } else walk(local[k], rem[k]);
     }
   })(localState, merged);
+  try{ var cacheCopy=clone(remote); if(cacheCopy.general){ delete cacheCopy.general.pin; delete cacheCopy.general.pinHash; } localStorage.setItem("mk-site-cache-v1", JSON.stringify(cacheCopy)); }catch(e){}
   sbApplying = true;
   state = merged; aiMsgs = null; save();
   sbApplying = false;
@@ -2367,15 +2376,29 @@ $("importFile").addEventListener("change",function(){
 });
 
 /* ============ Init ============ */
-renderAll();
-hydrateUploadedMedia();
-var startHash=(location.hash||"").replace("#","");
-goPage(["home","services","portfolio","review","about","blogs","order","contact"].indexOf(startHash)>=0 ? startHash : "home");
-if(startHash==="admin") openAdminPanel();
-/* If Supabase is connected, every visitor loads the latest synced
-   website content. On any failure the local/default content stays,
-   with no error shown to visitors. */
-if(sbConfigured()) sbPull(false).catch(function(){});
+function startSite(){
+  renderAll();
+  hydrateUploadedMedia();
+  var startHash=(location.hash||"").replace("#","");
+  goPage(["home","services","portfolio","review","about","blogs","order","contact"].indexOf(startHash)>=0 ? startHash : "home");
+  if(startHash==="admin") openAdminPanel();
+}
+/* First visit (no cache): show a loading screen until the latest synced
+   content arrives, so the old built-in defaults never flash first.
+   Repeat visits render instantly from cache and refresh in background. */
+if(mkHasCache || !sbConfigured()){
+  startSite();
+  if(sbConfigured()) sbPull(false).catch(function(){});
+} else {
+  var boot=document.createElement("div");
+  boot.className="boot-loader";
+  boot.innerHTML='<div class="boot-ring"></div><p>Mohammad Korim</p><small>Loading…</small>';
+  document.body.appendChild(boot);
+  var booted=false;
+  var finishBoot=function(){ if(booted) return; booted=true; boot.remove(); startSite(); };
+  setTimeout(finishBoot,7000);
+  sbPull(false).then(finishBoot).catch(finishBoot);
+}
 </script>
 </body>
 </html>
