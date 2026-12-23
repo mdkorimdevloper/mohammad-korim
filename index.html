@@ -11,6 +11,7 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f0e'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='24' font-weight='bold' fill='%2334f5a5' text-anchor='middle'%3EMK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0b0f0e; --accent:#22e58f; --accent2:#34f5a5;
@@ -424,6 +425,98 @@ footer p{color:var(--muted);margin:6px 0}
 @keyframes bootSpin{to{transform:rotate(360deg)}}
 .boot-loader p{font-size:24px;font-weight:800}
 .boot-loader small{opacity:.65;letter-spacing:2.4px;text-transform:uppercase;font-size:11px}
+
+/* ===== Modern professional redesign 2026-12-23 ===== */
+body{font-family:"Inter","Segoe UI",system-ui,sans-serif;background:
+ radial-gradient(900px 520px at 85% -5%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%),
+ radial-gradient(760px 480px at -10% 30%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%),
+ var(--bg);background-attachment:fixed}
+h1,h2,h3,.brand-text b{font-family:"Sora","Inter",sans-serif}
+header{background:color-mix(in srgb,var(--bg) 78%,transparent);box-shadow:0 10px 34px rgba(0,0,0,.28)}
+.eyebrow{display:inline-flex;align-items:center;gap:9px}
+.eyebrow:before{content:"";width:26px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.hero{padding:44px 0 54px}
+.hero h1{font-size:clamp(2.4rem,6vw,4.3rem)}
+.hero-role{background:linear-gradient(92deg,var(--accent),var(--accent2) 55%,#b8ffe0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-role .type-cursor{-webkit-text-fill-color:var(--accent2)}
+.btn{position:relative;overflow:hidden;box-shadow:0 12px 30px color-mix(in srgb,var(--accent) 28%,transparent)}
+.btn:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.45) 50%,transparent 68%);transform:translateX(-130%);transition:transform .8s ease}
+.btn:hover:after{transform:translateX(130%)}
+.hero-media{border-radius:30px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:0 34px 80px rgba(0,0,0,.55),0 0 0 8px color-mix(in srgb,var(--accent) 7%,transparent);animation:riseSlow 1.5s .25s cubic-bezier(.22,.8,.3,1) both,floaty 7s 2s ease-in-out infinite}
+.hero-badge{background:color-mix(in srgb,var(--bg) 72%,transparent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.stat{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(8px);transition:transform .45s,border-color .45s}
+.stat:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.stat b{font-family:"Sora",sans-serif;font-size:1.75rem}
+.card{background:linear-gradient(165deg,color-mix(in srgb,#fff 5%,var(--surface)),var(--surface));box-shadow:0 18px 44px rgba(0,0,0,.32)}
+.card:hover{box-shadow:0 26px 56px rgba(0,0,0,.42),0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}
+.section-head h2{position:relative;padding-bottom:14px}
+.section-head h2:after{content:"";position:absolute;left:0;bottom:0;width:64px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+/* Skills marquee (like Ayas site) */
+.marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0;margin:6px 0 10px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{display:flex;width:max-content;animation:marqueeMove 30s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-track span{font-family:"Sora",sans-serif;font-size:clamp(19px,2.5vw,28px);font-weight:800;white-space:nowrap;color:color-mix(in srgb,var(--text) 88%,transparent)}
+.marquee-track span i{font-style:normal;color:var(--accent2);padding:0 26px}
+@keyframes marqueeMove{to{transform:translateX(-50%)}}
+/* Animated skills */
+.skills-showcase{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px}
+.skill-ring-card{text-align:center;padding:30px 20px 26px}
+.skill-ring{--p:0;width:132px;height:132px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;position:relative;
+ background:conic-gradient(var(--accent2) calc(var(--p)*1%),color-mix(in srgb,var(--bg) 55%,var(--surface2)) 0);
+ transition:--p 1.6s cubic-bezier(.22,.8,.3,1)}
+@property --p{syntax:"<number>";inherits:false;initial-value:0}
+.skill-ring:before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--surface)}
+.skill-ring b{position:relative;font-family:"Sora",sans-serif;font-size:1.65rem;color:var(--accent2)}
+.skill-ring-card.in .skill-ring{--p:var(--lvl-num)}
+.skill-ring-card h3{font-size:1rem;line-height:1.4;margin:0 0 14px;min-height:2.8em;display:flex;align-items:center;justify-content:center}
+.skill-ring-card .bar{height:8px}
+.skill-ring-card .bar i{width:0;position:relative;overflow:hidden;transition:width 1.6s cubic-bezier(.22,.8,.3,1) calc(var(--d,0ms) + 200ms)}
+.skill-ring-card.in .bar i{width:var(--lvl)}
+.skill-ring-card .bar i:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);animation:barShine 2.4s ease-in-out infinite}
+@keyframes barShine{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+.skills-tools{margin-top:26px;text-align:center}
+.skills-tools .chips{justify-content:center}
+.skills-tools .chips span{transition:.35s;background:color-mix(in srgb,var(--surface) 85%,transparent)}
+.skills-tools .chips span:hover{border-color:var(--accent);color:var(--accent2);transform:translateY(-3px)}
+@media (prefers-reduced-motion:reduce){.marquee-track{animation:none}.skill-ring{--p:var(--lvl-num)}.skill-ring-card .bar i{width:var(--lvl)!important}.hero-media{animation:none}}
+@media(max-width:560px){.skills-showcase{grid-template-columns:repeat(2,1fr);gap:14px}.skill-ring{width:104px;height:104px}.skill-ring b{font-size:1.3rem}.skill-ring-card{padding:22px 12px 20px}.skill-ring-card h3{font-size:.88rem}}
+
+/* ===== Organized admin dashboard 2026-12-23 ===== */
+.admin-shell{max-width:1120px;overflow:hidden}
+.admin-head h3{font-family:"Sora",sans-serif}
+.admin-body{grid-template-columns:232px 1fr}
+.admin-tabs{gap:4px;padding:20px 14px;background:color-mix(in srgb,var(--bg) 40%,var(--surface))}
+.admin-tab-group{font-size:.7rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:16px 10px 7px}
+.admin-tab-group:first-child{margin-top:2px}
+.admin-tabs button{display:flex;align-items:center;gap:11px;border-radius:13px;padding:12px 14px}
+.admin-tabs button .tab-ico{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;font-size:.95rem;background:color-mix(in srgb,var(--accent) 10%,transparent);border:1px solid var(--line)}
+.admin-tabs button:hover{color:var(--text);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.admin-tabs button.active{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 26%,transparent),color-mix(in srgb,var(--accent) 12%,transparent));color:var(--accent2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
+.admin-tabs button.active .tab-ico{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04120b;border-color:transparent}
+.admin-tabs .tab-count{margin-left:auto;font-size:.76rem;font-weight:800;background:var(--surface2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:2px 9px}
+.admin-content{padding:30px}
+.admin-content>h4{font-family:"Sora",sans-serif;font-size:1.35rem}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:22px 0 28px}
+.dash-card{text-align:left;background:linear-gradient(165deg,color-mix(in srgb,#fff 5%,var(--surface)),color-mix(in srgb,var(--bg) 40%,var(--surface)));border:1px solid var(--line);border-radius:18px;padding:20px;color:var(--text);transition:.4s;min-height:118px}
+.dash-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 60%,var(--line));box-shadow:0 18px 38px rgba(0,0,0,.35)}
+.dash-card .dash-ico{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;font-size:1.15rem;background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);margin-bottom:12px}
+.dash-card b{display:block;font-family:"Sora",sans-serif;font-size:1.8rem;line-height:1.1;color:var(--accent2)}
+.dash-card span{color:var(--muted);font-weight:700;font-size:.88rem}
+.dash-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.dash-panel{border:1px solid var(--line);border-radius:18px;padding:22px;background:color-mix(in srgb,var(--bg) 35%,var(--surface))}
+.dash-panel h5{margin:0 0 6px;font-family:"Sora",sans-serif;font-size:1.02rem}
+.dash-panel p{color:var(--muted);margin:0 0 14px;font-size:.92rem}
+.dash-quick{display:grid;gap:9px}
+.dash-quick button{display:flex;align-items:center;gap:11px;text-align:left;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:13px;padding:13px 16px;min-height:50px;font-weight:700;transition:.3s}
+.dash-quick button:hover{border-color:var(--accent);color:var(--accent2);transform:translateX(4px)}
+.dash-quick button small{display:block;color:var(--muted);font-weight:600}
+.dash-recent{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.dash-recent li{border:1px solid var(--line);border-radius:13px;padding:12px 15px;background:var(--surface)}
+.dash-recent b{display:block}
+.dash-recent span{color:var(--muted);font-size:.86rem}
+.item-card{border-radius:18px;padding:22px}
+.field label{letter-spacing:.01em}
+@media(max-width:760px){.admin-body{grid-template-columns:1fr}.admin-tabs{flex-direction:row;flex-wrap:wrap}.admin-tab-group{width:100%;margin:10px 4px 2px}.admin-tabs button{padding:9px 12px}.admin-tabs .tab-count{display:none}.dash-cols{grid-template-columns:1fr}.admin-content{padding:22px 18px}}
 </style>
 </head>
 <body>
@@ -452,6 +545,7 @@ footer p{color:var(--muted);margin:6px 0}
   <section class="page" id="page-home">
     <div class="wrap">
       <div class="hero" id="heroWrap"></div>
+      <div class="marquee" aria-hidden="true"><div class="marquee-track" id="skillsMarquee"></div></div>
       <div class="section" style="padding-top:0">
         <div class="section-head reveal">
           <p class="eyebrow">What I Do</p>
@@ -460,6 +554,15 @@ footer p{color:var(--muted);margin:6px 0}
         </div>
         <div class="grid c4" id="servicesGrid"></div>
         <div class="view-all-row"><button class="btn ghost" data-nav="services">View All Services</button></div>
+      </div>
+      <div class="section" id="skillsSection">
+        <div class="section-head reveal">
+          <p class="eyebrow">My Expertise</p>
+          <h2>Professional <span class="accent">Skills</span></h2>
+          <p>The skills behind my work — development, SEO, video editing and digital marketing, growing with every project.</p>
+        </div>
+        <div class="skills-showcase" id="skillsShowcase"></div>
+        <div class="skills-tools reveal" id="skillsTools"></div>
       </div>
       <div class="section" id="homePortfolioSection">
         <div class="section-head reveal">
@@ -724,7 +827,7 @@ var DEFAULT_DATA = {
 var STORAGE_KEY = "mohammad-karim-portfolio-v2";
 var OLD_STORAGE_KEY = "mohammad-karim-portfolio-v1";
 var state = loadState();
-var currentPage = "home", portfolioFilter = "All", homeFilter = "All", adminTab = "general", adminUnlocked = false, resetArmed = false;
+var currentPage = "home", portfolioFilter = "All", homeFilter = "All", adminTab = "dashboard", adminUnlocked = false, resetArmed = false;
 var PORTFOLIO_CATS = ["All","Video Editing","Website","Apps","SEO"];
 var aiOpen = false, aiMsgs = null;
 
@@ -1205,7 +1308,7 @@ function renderAll(){
   if(fav){ if(!DEFAULT_FAVICON) DEFAULT_FAVICON=fav.getAttribute("href")||""; fav.href = lsrc || DEFAULT_FAVICON; }
   $("brandName").textContent = g.name;
   $("brandRole").textContent = g.role;
-  renderHero(); renderServices(); renderServicesPage(); renderHomePortfolio(); renderCV(); renderPortfolio(); renderReviews(); renderAbout(); renderBlogs(); renderContact(); renderFooter(); renderAI(); populateOrderServices();
+  renderHero(); renderSkills(); renderServices(); renderServicesPage(); renderHomePortfolio(); renderCV(); renderPortfolio(); renderReviews(); renderAbout(); renderBlogs(); renderContact(); renderFooter(); renderAI(); populateOrderServices();
   observeReveals();
 }
 function renderHero(){
@@ -1215,7 +1318,8 @@ function renderHero(){
   else if(media) mediaInner=mkPlaceholder();
   else mediaInner=mkPlaceholder();
   var stats=(state.stats||[]).map(function(st,i){
-    return '<div class="stat reveal" style="--d:'+(i*130)+'ms"><b>'+esc(st.value)+'</b><span>'+esc(st.label)+'</span></div>';
+    var m=String(st.value).match(/^(\d+(?:\.\d+)?)(.*)$/);
+    return '<div class="stat reveal" style="--d:'+(i*130)+'ms"'+(m?' data-count="'+m[1]+'" data-count-suffix="'+esc(m[2])+'"':'')+'><b class="count-num">'+esc(st.value)+'</b><span>'+esc(st.label)+'</span></div>';
   }).join("");
   $("heroWrap").innerHTML =
     '<div>'+
@@ -1297,6 +1401,46 @@ function serviceCard(svc,idx){
     '<div class="svc-body"><h3>'+esc(svc.title)+'</h3>'+
     '<button class="btn small svc-view-btn" data-service-details="'+idx+'">View Details</button>'+
     '</div></article>';
+}
+
+/* ============ Animated skills showcase + marquee + counters ============ */
+function renderSkills(){
+  var mq=$("skillsMarquee");
+  if(mq){
+    var items=heroRoles().concat(String(state.about.tools||"").split(",").map(function(t){return t.trim();}).filter(Boolean).slice(0,10));
+    var half=items.map(function(t){return "<span>"+esc(t)+"<i>✦</i></span>";}).join("");
+    mq.innerHTML=half+half;
+  }
+  var wrap=$("skillsShowcase"); if(!wrap) return;
+  var skills=(state.cv&&state.cv.skills)||[];
+  wrap.innerHTML=skills.map(function(sk,i){
+    var lvl=Math.max(0,Math.min(100,parseInt(sk.level,10)||0));
+    return '<article class="card skill-ring-card reveal" style="--d:'+(i*150)+'ms;--lvl:'+lvl+'%;--lvl-num:'+lvl+'" data-count="'+lvl+'" data-count-suffix="%">'+
+      '<div class="skill-ring"><b><span class="count-num">0%</span></b></div>'+
+      '<h3>'+esc(sk.name)+'</h3>'+
+      '<div class="bar" role="progressbar" aria-valuenow="'+lvl+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+esc(sk.name)+'"><i></i></div></article>';
+  }).join("") || '<div class="empty">No skills yet.</div>';
+  var tools=String(state.about.tools||"").split(",").map(function(t){return t.trim();}).filter(Boolean);
+  var tw=$("skillsTools");
+  if(tw) tw.innerHTML=tools.length?'<div class="chips">'+tools.map(function(t){return "<span>"+esc(t)+"</span>";}).join("")+'</div>':"";
+}
+function animateCount(el){
+  if(el.dataset.counted) return; el.dataset.counted="1";
+  var target=parseFloat(el.getAttribute("data-count"))||0;
+  var numEl=el.querySelector(".count-num")||el.querySelector("b");
+  if(!numEl) return;
+  var suffix=el.getAttribute("data-count-suffix")||"";
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    numEl.textContent=target+suffix; return;
+  }
+  var start=null,dur=1600;
+  function step(ts){
+    if(!start) start=ts;
+    var p=Math.min(1,(ts-start)/dur), e=1-Math.pow(1-p,3);
+    numEl.textContent=Math.round(target*e)+suffix;
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
 }
 function renderServices(){
   $("servicesGrid").innerHTML = state.services.map(function(svc,i){ return serviceCard(svc,i); }).join("")
@@ -1627,7 +1771,7 @@ function observeReveals(){
   }
   if(revealObserver) revealObserver.disconnect();
   revealObserver=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); revealObserver.unobserve(en.target); } });
+    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); if(en.target.hasAttribute("data-count")) animateCount(en.target); revealObserver.unobserve(en.target); } });
   },{threshold:0,rootMargin:"0px 0px 1400px 0px"});
   document.querySelectorAll(".page.active .reveal:not(.in)").forEach(function(el){ revealObserver.observe(el); });
   /* Safety fallback: if the observer does not fire, reveal what is near the
@@ -1641,7 +1785,7 @@ function observeReveals(){
     if(!pending.length || checks>40){ clearInterval(revealFallbackTimer); revealFallbackTimer=null; return; }
     pending.forEach(function(el){
       var r=el.getBoundingClientRect();
-      if(r.top < window.innerHeight*1.25 && r.bottom > 0) el.classList.add("in");
+      if(r.top < window.innerHeight*1.25 && r.bottom > 0){ el.classList.add("in"); if(el.hasAttribute("data-count")) animateCount(el); }
     });
   },800);
 }
@@ -1752,7 +1896,11 @@ function closeBlog(){ $("blogOverlay").classList.remove("open"); }
 $("blogOverlay").addEventListener("click",function(e){ if(e.target===this) closeBlog(); });
 
 /* ============ Admin Panel ============ */
-var ADMIN_TABS=[["general","General"],["cv","Home / CV"],["services","Services"],["portfolio","Portfolio"],["reviews","Reviews"],["blogs","Blogs"],["about","About Me"],["orders","Orders"],["messages","Messages"],["ai","AI Agent"],["database","Database"]];
+var ADMIN_TABS=[["dashboard","Dashboard","▦","Overview"],["general","General","⚙","Website"],["cv","Home / CV","▤","Website"],["about","About Me","◉","Website"],["services","Services","◆","Content"],["portfolio","Portfolio","▣","Content"],["reviews","Reviews","★","Content"],["blogs","Blogs","✎","Content"],["orders","Orders","🛒","Inbox"],["messages","Messages","✉","Inbox"],["ai","AI Agent","✦","System"],["database","Database","⛁","System"]];
+function adminTabCount(key){
+  var map={services:state.services,portfolio:state.portfolio,reviews:state.reviews,blogs:state.blogs,orders:state.orders,messages:state.messages};
+  return map[key]?map[key].length:null;
+}
 function openAdminPanel(){
   if(location.hash==="#admin"){ try{ history.replaceState(null,"","#"+currentPage); }catch(e){} }
   $("adminOverlay").classList.add("open");
@@ -2023,8 +2171,36 @@ function databaseContent(){
 }
 
 var BG_PRESETS=["#0b0f0e","#0a1120","#120a1f","#1a0f0a","#101418","#06231a","#1c1c22","#f4f6f5"];
+
+function adminDashboard(){
+  var cards=[
+    ["◆",state.services.length,"Services","services"],["▣",state.portfolio.length,"Portfolio Projects","portfolio"],
+    ["★",state.reviews.length,"Client Reviews","reviews"],["✎",state.blogs.length,"Blog Posts","blogs"],
+    ["🛒",state.orders.length,"Orders","orders"],["✉",state.messages.length,"Messages","messages"],
+    ["◈",(state.cv.skills||[]).length,"Skills","cv"]
+  ];
+  var h='<h4>Dashboard</h4><p class="hint">Welcome, '+esc(state.general.name)+'. Everything on your website, organized in one place — tap a card to edit that section.</p>';
+  h+='<div class="dash-grid">'+cards.map(function(c){
+    return '<button class="dash-card" data-tab="'+c[3]+'"><span class="dash-ico">'+c[0]+'</span><b>'+c[1]+'</b><span>'+c[2]+'</span></button>';
+  }).join("")+'</div>';
+  h+='<div class="dash-cols"><div class="dash-panel"><h5>Quick Actions</h5><p>Jump straight to the most-used settings.</p><div class="dash-quick">'+
+    '<button data-tab="general">⚙<span>General Settings<small>Name, contact, hero, colours</small></span></button>'+
+    '<button data-tab="services">◆<span>Edit Services<small>Cards, prices, features</small></span></button>'+
+    '<button data-tab="portfolio">▣<span>Edit Portfolio<small>Add or update projects</small></span></button>'+
+    '<button data-tab="database">⛁<span>Database &amp; Backup<small>Supabase sync, export, reset</small></span></button>'+
+    '</div></div>';
+  var recent=[];
+  state.orders.slice(0,3).forEach(function(o){ recent.push("<li><b>🛒 "+esc(o.service)+" — "+esc(o.name)+'</b><span>'+esc(o.date)+" · "+esc(o.status)+"</span></li>"); });
+  state.messages.slice(0,3).forEach(function(m){ recent.push("<li><b>✉ "+esc(m.subject||"Message")+" — "+esc(m.name)+'</b><span>'+esc(m.date)+"</span></li>"); });
+  h+='<div class="dash-panel"><h5>Recent Orders &amp; Messages</h5><p>The latest activity from your Order and Contact forms.</p>'+
+    (recent.length?'<ul class="dash-recent">'+recent.join("")+'</ul>':'<div class="empty">No orders or messages yet.</div>')+'</div></div>';
+  return h;
+}
 function adminContent(){
   var g=state.general;
+  if(adminTab==="dashboard"){
+    return adminDashboard();
+  }
   if(adminTab==="general"){
     return '<h4>General Settings</h4><p class="hint">Logo, name, contact, hero photo/video and colours. Changes save automatically and appear on the site instantly.</p>'+
     '<div class="frow">'+field("Your Name","general.name",g.name)+field("Role / Title","general.role",g.role)+'</div>'+
@@ -2165,7 +2341,11 @@ function renderAdmin(){
       ? 'Press Save Changes after editing. Your content is saved in this browser <b>and synced to Supabase</b>, so every visitor sees it.'
       : 'Press Save Changes after editing. Your content is saved in this browser only — connect Supabase in the Database tab so every visitor sees your changes.')+'</p></div>'+
     '<div class="admin-body"><div class="admin-tabs">'+
-      ADMIN_TABS.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(adminTab===t[0]?"active":"")+'">'+t[1]+'</button>';}).join("")+
+      (function(){var lastGroup="",out="";ADMIN_TABS.forEach(function(t){
+        if(t[3]!==lastGroup){lastGroup=t[3];out+='<div class="admin-tab-group">'+t[3]+'</div>';}
+        var cnt=adminTabCount(t[0]);
+        out+='<button data-tab="'+t[0]+'" class="'+(adminTab===t[0]?"active":"")+'"><span class="tab-ico">'+t[2]+'</span>'+t[1]+(cnt!==null?'<span class="tab-count">'+cnt+'</span>':"")+'</button>';
+      });return out;})()+
     '</div><div class="admin-content" id="adminContent">'+adminContent()+'</div></div></div>';
   $("closeAdmin").addEventListener("click",closeAdmin);
 }
